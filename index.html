@@ -1,242 +1,1562 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lista de Precios - T-Rex Computación</title>
+  <title>T-Rex Computación — Catálogo Actualizado USD</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            trex: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    };
+  </script>
   <style>
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --accent: #0f766e;
-      --accent-soft: #f0fdfa;
+    /* Personalización sutil de scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding: 24px 16px;
+    ::-webkit-scrollbar-track {
+      background: transparent;
     }
-    .container { max-width: 1100px; margin: 0 auto; }
-    header {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 20px 24px;
-      margin-bottom: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.4);
+      border-radius: 9999px;
     }
-    header h1 { font-size: 1.35rem; font-weight: 700; }
-    header p { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
-    .badge {
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 600;
-      font-size: 0.85rem;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid #ccfbf1;
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.7);
     }
-    .controls {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-      display: grid;
-      grid-template-columns: 2fr 1fr 1fr 1fr auto;
-      gap: 10px;
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    @media (max-width: 820px) {
-      .controls { grid-template-columns: 1fr 1fr; }
-    }
-    @media (max-width: 500px) {
-      .controls { grid-template-columns: 1fr; }
-    }
-    input, select, button {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.92rem;
-      background: #fff;
-      color: var(--text);
-    }
-    input:focus, select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-    button {
-      background: #f1f5f9;
-      cursor: pointer;
-      font-weight: 600;
-      width: auto;
-      white-space: nowrap;
-    }
-    button:hover { background: #e2e8f0; }
-    .table-wrap {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow-x: auto;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-    th {
-      background: #f1f5f9;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-    }
-    td {
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.92rem;
-      vertical-align: middle;
-    }
-    tr:last-child td { border-bottom: none; }
-    tr:hover td { background: #f8fafc; }
-    .modelo { font-weight: 700; white-space: nowrap; }
-    .desc { color: #334155; line-height: 1.4; }
-    .precio {
-      font-weight: 700;
-      color: var(--accent);
-      text-align: right;
-      white-space: nowrap;
-      font-size: 1rem;
-    }
-    .empty {
-      text-align: center;
-      padding: 40px 16px;
-      color: var(--muted);
+    .animate-fade-in {
+      animation: slideIn 0.25s ease-out forwards;
     }
   </style>
 </head>
-<body>
-  <div class="container">
-    <header>
-      <div>
-        <h1>T-Rex Computación — Lista de Precios</h1>
-        <p>Stock Actualizado (03/12/2026) · Garantía 6 meses · Precios Finales en USD</p>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- Barra de Notificación / Toast flotante -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Header Corporativo -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between h-auto py-3 md:h-20 gap-3">
+        <!-- Logo y Marca -->
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white shadow-lg shadow-emerald-500/20">
+            <i data-lucide="cpu" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                T-Rex <span class="text-emerald-600 dark:text-emerald-400">Computación</span>
+              </h1>
+              <span class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
+                Lista Oficial USD
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Catálogo Mayorista & Minorista • Stock Actualizado</p>
+          </div>
+        </div>
+
+        <!-- Controles Derechos: Tema + Botón Presupuesto -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button id="theme-toggle" type="button" title="Cambiar tema claro/oscuro"
+            class="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-100/70 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+            <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+            <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
+          </button>
+
+          <button id="open-quote-btn" type="button"
+            class="relative inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-emerald-600 hover:bg-slate-800 dark:hover:bg-emerald-500 text-white font-semibold text-sm shadow-md transition active:scale-95">
+            <i data-lucide="calculator" class="w-4 h-4"></i>
+            <span>Presupuesto</span>
+            <span id="quote-badge" class="ml-1 inline-flex items-center justify-center px-2 py-0.5 text-xs font-bold rounded-full bg-emerald-500 dark:bg-slate-900 text-white">
+              0
+            </span>
+          </button>
+        </div>
       </div>
-      <span class="badge" id="contador">343 modelos</span>
-    </header>
 
-    <div class="controls">
-      <input type="text" id="buscar" placeholder="Buscar modelo, procesador, RAM, GPU..." />
-      <select id="marca">
-        <option value="">Todas las marcas</option>
-        <option value="ACER">Acer</option>
-        <option value="ASUS">Asus</option>
-        <option value="DELL">Dell</option>
-        <option value="GIGABYTE">Gigabyte</option>
-        <option value="HP">HP</option>
-        <option value="LENOVO">Lenovo</option>
-        <option value="MICROSOFT">Microsoft</option>
-        <option value="MSI">MSI</option>
-        <option value="SAMSUNG">Samsung</option>
-      </select>
-      <input type="number" id="precioMax" placeholder="Precio máx. (USD)" min="0" />
-      <select id="orden">
-        <option value="asc">Menor a mayor precio</option>
-        <option value="desc">Mayor a menor precio</option>
-        <option value="az">Modelo (A - Z)</option>
-      </select>
-      <button id="limpiar" type="button">Limpiar</button>
+      <!-- Navegación por Pestañas (Tabs) -->
+      <div class="flex space-x-2 overflow-x-auto pb-0 pt-1">
+        <button id="tab-notebooks" onclick="switchTab('notebooks')"
+          class="tab-btn group relative flex items-center gap-2.5 px-5 py-3.5 text-sm font-bold border-b-2 border-emerald-600 text-emerald-600 dark:text-emerald-400 dark:border-emerald-400 whitespace-nowrap transition">
+          <i data-lucide="laptop" class="w-4 h-4"></i>
+          <span>Notebooks</span>
+          <span id="count-tab-notebooks" class="px-2 py-0.5 text-xs rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300">
+            0
+          </span>
+        </button>
+
+        <button id="tab-celulares" onclick="switchTab('celulares')"
+          class="tab-btn group relative flex items-center gap-2.5 px-5 py-3.5 text-sm font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 whitespace-nowrap transition">
+          <i data-lucide="smartphone" class="w-4 h-4"></i>
+          <span>Celulares y Smartphones</span>
+          <span id="count-tab-celulares" class="px-2 py-0.5 text-xs rounded-full bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+            0
+          </span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Banner Informativo de la Pestaña Activa -->
+  <section class="bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-950 text-white border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="flex items-start sm:items-center gap-3">
+        <div class="p-2 rounded-lg bg-emerald-500/20 text-emerald-400 shrink-0 mt-0.5 sm:mt-0">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h2 id="banner-title" class="text-sm sm:text-base font-bold tracking-wide">
+            Notebooks — Stock Actualizado (Garantía 6 meses)
+          </h2>
+          <p id="banner-subtitle" class="text-xs text-slate-300">
+            Fecha de actualización: <span class="font-semibold text-white">03/12/2026</span> • Precios finales expresados en Dólares Estadounidenses (USD).
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs bg-white/10 px-3 py-1.5 rounded-lg self-start sm:self-auto">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span id="banner-total-label">343 modelos disponibles</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contenido Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Panel de Filtros y Búsqueda -->
+    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+        <!-- Búsqueda por texto -->
+        <div class="md:col-span-5 relative">
+          <label for="search-input" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+            Buscar equipo o especificación
+          </label>
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input type="text" id="search-input" placeholder="Ej: i7, Ryzen 7, RTX 5060, 16GB, iPhone 17, S26..."
+              class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" />
+            <button id="clear-search-btn" type="button" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+              <i data-lucide="x-circle" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filtro por Marca -->
+        <div class="md:col-span-3">
+          <label for="brand-select" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+            Marca
+          </label>
+          <select id="brand-select"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+            <option value="ALL">Todas las marcas</option>
+          </select>
+        </div>
+
+        <!-- Rango de Precio -->
+        <div class="md:col-span-2 grid grid-cols-2 gap-2">
+          <div>
+            <label for="min-price" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+              Mín USD
+            </label>
+            <input type="number" id="min-price" placeholder="0" min="0"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" />
+          </div>
+          <div>
+            <label for="max-price" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+              Máx USD
+            </label>
+            <input type="number" id="max-price" placeholder="9999" min="0"
+              class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition" />
+          </div>
+        </div>
+
+        <!-- Ordenamiento -->
+        <div class="md:col-span-2">
+          <label for="sort-select" class="block text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">
+            Ordenar por
+          </label>
+          <select id="sort-select"
+            class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+            <option value="price-asc">Menor precio</option>
+            <option value="price-desc">Mayor precio</option>
+            <option value="name-asc">Nombre A - Z</option>
+            <option value="name-desc">Nombre Z - A</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Barra inferior de filtros rápidos + contador -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <div id="quick-filters" class="flex flex-wrap items-center gap-1.5">
+          <!-- Botones rápidos inyectados dinámicamente según categoría -->
+        </div>
+
+        <div class="flex items-center gap-3 ml-auto">
+          <span class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+            Mostrando <strong id="filtered-count" class="text-emerald-600 dark:text-emerald-400 font-bold">0</strong> equipos
+          </span>
+          <button id="reset-filters-btn" type="button"
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 px-2.5 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            <span>Limpiar filtros</span>
+          </button>
+        </div>
+      </div>
     </div>
 
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Modelo</th>
-            <th>Especificaciones</th>
-            <th style="text-align:right">Precio Final</th>
-          </tr>
-        </thead>
-        <tbody id="tabla"></tbody>
-      </table>
-    </div>
-  </div>
+    <!-- Vista Desktop: Tabla Profesional / Vista Móvil: Tarjetas Responsivas -->
+    <div id="results-container" class="space-y-4">
+      <!-- Tabla para pantallas medianas/grandes -->
+      <div class="hidden md:block bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-100/80 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs uppercase tracking-wider border-b border-slate-200 dark:border-slate-700">
+                <th class="py-3.5 px-5 font-bold w-1/4">Marca / Modelo</th>
+                <th class="py-3.5 px-5 font-bold w-1/2">Descripción y Especificaciones</th>
+                <th class="py-3.5 px-5 font-bold text-right w-40">Precio Final (USD)</th>
+                <th class="py-3.5 px-5 font-bold text-center w-32">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+      </div>
 
+      <!-- Tarjetas para dispositivos móviles -->
+      <div id="mobile-cards" class="grid grid-cols-1 gap-3 md:hidden">
+        <!-- Tarjetas dinámicas -->
+      </div>
+
+      <!-- Estado vacío -->
+      <div id="empty-state" class="hidden bg-white dark:bg-slate-900 rounded-2xl p-12 text-center border border-slate-200 dark:border-slate-800">
+        <div class="w-14 h-14 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-3 text-slate-400">
+          <i data-lucide="search-x" class="w-7 h-7"></i>
+        </div>
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">No se encontraron equipos</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+          No hay coincidencias con los criterios de búsqueda actuales. Prueba limpiando los filtros o usando palabras clave más generales.
+        </p>
+        <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-500 transition">
+          Restablecer búsqueda
+        </button>
+      </div>
+    </div>
+
+    <!-- Controles de Paginación -->
+    <div id="pagination-bar" class="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white dark:bg-slate-900 px-5 py-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+      <div class="flex items-center gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+        <span>Página <strong id="current-page-label" class="text-slate-900 dark:text-white">1</strong> de <strong id="total-pages-label" class="text-slate-900 dark:text-white">1</strong></span>
+        <span class="text-slate-300 dark:text-slate-700">|</span>
+        <label for="page-size-select" class="sr-only">Items por página</label>
+        <select id="page-size-select" class="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-xs font-medium">
+          <option value="25">25 por página</option>
+          <option value="50" selected>50 por página</option>
+          <option value="100">100 por página</option>
+          <option value="500">Ver todos</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-1.5" id="pagination-buttons">
+        <!-- Botones de paginación dinámicos -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+      <div class="flex items-center gap-2">
+        <span class="font-bold text-slate-700 dark:text-slate-200">T-Rex Computación</span>
+        <span>•</span>
+        <span>Precios expresados en Dólares (USD). Sujetos a disponibilidad de stock.</span>
+      </div>
+      <div>
+        <span>Notebooks: Garantía 6 meses | Celulares: Garantía escrita en caja sellada</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Drawer / Modal Lateral de Presupuesto Rápido -->
+  <div id="quote-drawer-backdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+  <aside id="quote-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white dark:bg-slate-900 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-slate-200 dark:border-slate-800">
+    <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="p-2 rounded-xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400">
+          <i data-lucide="receipt" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 class="font-bold text-base text-slate-900 dark:text-white">Presupuesto Rápido</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Arma y copia tu cotización en USD</p>
+        </div>
+      </div>
+      <button id="close-quote-btn" type="button" class="p-2 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Lista de items en el presupuesto -->
+    <div id="quote-items-list" class="flex-1 overflow-y-auto p-5 space-y-3">
+      <!-- Items dinámicos -->
+    </div>
+
+    <!-- Footer del Presupuesto -->
+    <div class="p-5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-medium text-slate-600 dark:text-slate-400">Total Estimado:</span>
+        <span id="quote-total-usd" class="text-2xl font-extrabold text-emerald-600 dark:text-emerald-400">U$0</span>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="clear-quote-btn" type="button"
+          class="px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Vaciar lista
+        </button>
+        <button id="copy-quote-btn" type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow-md transition">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>Copiar Cotización</span>
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Base de Datos Completa y Lógica de la Aplicación -->
   <script>
-    const productos = [{"id": 1, "modelo": "DELL 15 DC15250", "descripcion": "15.6\" FHD 120HZ — INTEL CORE 3 100U — 8GB RAM — 256GB SSD — W11 — CARBON BLACK", "precio": 948, "precio_str": "U$948"}, {"id": 2, "modelo": "DELL PRECISION 3560", "descripcion": "15.6\" FHD — INTEL CORE I5-1145G7 — 8GB RAM — 512GB SSD — W10 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 948, "precio_str": "U$948"}, {"id": 3, "modelo": "LENOVO THINKPAD L14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I5-10210U — 8GB RAM — 256GB SSD — W11 PRO — BLACK — TECLADO ESPAÑOL RETROILUMINADO — RENEWED", "precio": 948, "precio_str": "U$948"}, {"id": 4, "modelo": "DELL 15 DC15250", "descripcion": "15.6\" FHD 120HZ — INTEL CORE 3 100U — 12GB RAM — 256GB SSD — W11 — CARBON BLACK", "precio": 1008, "precio_str": "U$1,008"}, {"id": 5, "modelo": "DELL 15 DC15250", "descripcion": "15.6\" FHD 120HZ — INTEL CORE 3 100U — 8GB RAM — 512GB SSD — W11 — CARBON BLACK", "precio": 1008, "precio_str": "U$1,008"}, {"id": 6, "modelo": "DELL LATITUDE 5430", "descripcion": "14\" FHD — INTEL CORE I5-1235U — 12GB RAM — 256GB SSD — W11 PRO", "precio": 1008, "precio_str": "U$1,008"}, {"id": 7, "modelo": "DELL LATITUDE 5530", "descripcion": "15.6\" FHD — INTEL CORE I5-1235U — 12GB RAM — 256GB SSD — W11 PRO", "precio": 1008, "precio_str": "U$1,008"}, {"id": 8, "modelo": "DELL PRECISION 3560", "descripcion": "15.6\" FHD — INTEL CORE I5-1145G7 — 12GB RAM — 512GB SSD — W10 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1008, "precio_str": "U$1,008"}, {"id": 9, "modelo": "LENOVO THINKPAD L14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I5-10210U — 12GB RAM — 256GB SSD — W11 PRO — BLACK — TECLADO ESPAÑOL RETROILUMINADO — RENEWED", "precio": 1008, "precio_str": "U$1,008"}, {"id": 10, "modelo": "LENOVO THINKPAD L14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I5-1135G7 — 8GB RAM — 256GB SSD — W11 PRO — BLACK — TECLADO ESPAÑOL RETROILUMINADO — RENEWED", "precio": 1008, "precio_str": "U$1,008"}, {"id": 11, "modelo": "LENOVO THINKPAD T14 GEN 1", "descripcion": "14\" FHD TOUCH — INTEL CORE I5-10310U — 12GB RAM — 256GB SSD — W11 — TECLADO RETROILUMINADO — RENEWED", "precio": 1008, "precio_str": "U$1,008"}, {"id": 12, "modelo": "HP PAVILION 14", "descripcion": "14\" FHD IPS — INTEL CORE I5-1235U — 8GB RAM — 512GB SSD — W11 — TECLADO ESPAÑOL", "precio": 1032, "precio_str": "U$1,032"}, {"id": 13, "modelo": "HP OMNIBOOK 3 14-HZ0088DX", "descripcion": "14\" 2K OLED — SNAPDRAGON X X1-26-100 — 8GB RAM — 256GB SSD — W11 — GLACIER SILVER", "precio": 1044, "precio_str": "U$1,044"}, {"id": 14, "modelo": "DELL 15 DC15250", "descripcion": "15.6\" FHD 120HZ — INTEL CORE 3 100U — 12GB RAM — 512GB SSD — W11 — CARBON BLACK", "precio": 1068, "precio_str": "U$1,068"}, {"id": 15, "modelo": "DELL LATITUDE 5430", "descripcion": "14\" FHD — INTEL CORE I5-1235U — 16GB RAM — 256GB SSD — W11 PRO", "precio": 1068, "precio_str": "U$1,068"}, {"id": 16, "modelo": "DELL LATITUDE 5530", "descripcion": "15.6\" FHD — INTEL CORE I5-1235U — 12GB RAM — 512GB SSD — W11 PRO", "precio": 1068, "precio_str": "U$1,068"}, {"id": 17, "modelo": "DELL PRECISION 3560", "descripcion": "15.6\" FHD — INTEL CORE I5-1145G7 — 16GB RAM — 512GB SSD — W10 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1068, "precio_str": "U$1,068"}, {"id": 18, "modelo": "LENOVO IDEAPAD SLIM 3 15AMN8", "descripcion": "15.6\" FHD — AMD RYZEN 5 40 — 8GB RAM — 256GB SSD — W11 — ABYSS BLUE", "precio": 1068, "precio_str": "U$1,068"}, {"id": 19, "modelo": "LENOVO THINKPAD L14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I5-10210U — 12GB RAM — 512GB SSD — W11 PRO — BLACK — TECLADO ESPAÑOL RETROILUMINADO — RENEWED", "precio": 1068, "precio_str": "U$1,068"}, {"id": 20, "modelo": "LENOVO THINKPAD L14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I5-1135G7 — 12GB RAM — 256GB SSD — W11 PRO — BLACK — TECLADO ESPAÑOL RETROILUMINADO — RENEWED", "precio": 1068, "precio_str": "U$1,068"}, {"id": 21, "modelo": "LENOVO THINKPAD T14 GEN 2", "descripcion": "14\" FHD TOUCH — INTEL CORE I5-1145G7 — 12GB RAM — 256GB SSD — W11 — TECLADO RETROILUMINADO — RENEWED", "precio": 1068, "precio_str": "U$1,068"}, {"id": 22, "modelo": "HP 15T-FD200", "descripcion": "15.6\" HD (1366X768) — INTEL CORE ULTRA 5 225U — 8GB RAM — 256GB SSD — W11", "precio": 1104, "precio_str": "U$1,104"}, {"id": 23, "modelo": "HP OMNIBOOK 3 14-HZ0088DX", "descripcion": "14\" 2K OLED — SNAPDRAGON X X1-26-100 — 8GB RAM — 512GB SSD — W11 — GLACIER SILVER", "precio": 1104, "precio_str": "U$1,104"}, {"id": 24, "modelo": "LENOVO IDEAPAD SLIM 3 15AMN8", "descripcion": "15.6\" FHD — AMD RYZEN 5 40 — 8GB RAM — 512GB SSD — W11 — ABYSS BLUE", "precio": 1104, "precio_str": "U$1,104"}, {"id": 25, "modelo": "DELL 15 DC15250", "descripcion": "15.6\" FHD 120HZ — INTEL CORE 3 100U — 16GB RAM — 512GB SSD — W11 — CARBON BLACK", "precio": 1128, "precio_str": "U$1,128"}, {"id": 26, "modelo": "DELL LATITUDE 5430", "descripcion": "14\" FHD — INTEL CORE I5-1235U — 16GB RAM — 512GB SSD — W11 PRO", "precio": 1128, "precio_str": "U$1,128"}, {"id": 27, "modelo": "DELL LATITUDE 5530", "descripcion": "15.6\" FHD — INTEL CORE I5-1235U — 16GB RAM — 512GB SSD — W11 PRO", "precio": 1128, "precio_str": "U$1,128"}, {"id": 28, "modelo": "DELL PRECISION 3560", "descripcion": "15.6\" FHD — INTEL CORE I5-1145G7 — 24GB RAM — 512GB SSD — W10 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1128, "precio_str": "U$1,128"}, {"id": 29, "modelo": "DELL PRECISION 3580", "descripcion": "15.6\" FHD — INTEL CORE I5-1340P — 16GB RAM — 256GB SSD — NVIDIA RTX A500 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1128, "precio_str": "U$1,128"}, {"id": 30, "modelo": "LENOVO THINKPAD L14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I5-10210U — 16GB RAM — 512GB SSD — W11 PRO — BLACK — TECLADO ESPAÑOL RETROILUMINADO — RENEWED", "precio": 1128, "precio_str": "U$1,128"}, {"id": 31, "modelo": "LENOVO THINKPAD L14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I5-1135G7 — 12GB RAM — 512GB SSD — W11 PRO — BLACK — TECLADO ESPAÑOL RETROILUMINADO — RENEWED", "precio": 1128, "precio_str": "U$1,128"}, {"id": 32, "modelo": "LENOVO THINKPAD T14 GEN 1", "descripcion": "14\" FHD TOUCH — INTEL CORE I5-10310U — 16GB RAM — 512GB SSD — W11 — TECLADO RETROILUMINADO — RENEWED", "precio": 1128, "precio_str": "U$1,128"}, {"id": 33, "modelo": "MICROSOFT SURFACE LAPTOP 4", "descripcion": "15\" (2256X1504) TOUCH — AMD RYZEN 7 PRO — 16GB RAM — 512GB SSD — W11 PRO — BLACK", "precio": 1128, "precio_str": "U$1,128"}, {"id": 34, "modelo": "ASUS VIVOBOOK 15 F1504MA-SS51", "descripcion": "15.6\" FHD — INTEL CORE 5 320 — 8GB RAM — 256GB SSD — W11 — AZUL", "precio": 1134, "precio_str": "U$1,134"}, {"id": 35, "modelo": "HP PAVILION 14", "descripcion": "14\" FHD IPS — INTEL CORE I5-1235U — 16GB RAM — 512GB SSD — W11 — TECLADO ESPAÑOL", "precio": 1152, "precio_str": "U$1,152"}, {"id": 36, "modelo": "HP 15T-FD200", "descripcion": "15.6\" HD (1366X768) — INTEL CORE ULTRA 5 225U — 16GB RAM — 256GB SSD — W11", "precio": 1164, "precio_str": "U$1,164"}, {"id": 37, "modelo": "HP 15T-FD200", "descripcion": "15.6\" HD (1366X768) — INTEL CORE ULTRA 5 225U — 8GB RAM — 512GB SSD — W11", "precio": 1164, "precio_str": "U$1,164"}, {"id": 38, "modelo": "DELL LATITUDE 5430", "descripcion": "14\" FHD — INTEL CORE I5-1235U — 24GB RAM — 512GB SSD — W11 PRO", "precio": 1188, "precio_str": "U$1,188"}, {"id": 39, "modelo": "DELL LATITUDE 5430", "descripcion": "14\" — INTEL CORE I7-1265U — 16GB RAM — 512GB SSD — W11 PRO", "precio": 1188, "precio_str": "U$1,188"}, {"id": 40, "modelo": "DELL LATITUDE 5530", "descripcion": "15.6\" FHD — INTEL CORE I5-1235U — 24GB RAM — 512GB SSD — W11 PRO", "precio": 1188, "precio_str": "U$1,188"}, {"id": 41, "modelo": "DELL PRECISION 3560", "descripcion": "15.6\" FHD — INTEL CORE I5-1145G7 — 32GB RAM — 512GB SSD — W10 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1188, "precio_str": "U$1,188"}, {"id": 42, "modelo": "LENOVO THINKPAD L14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I5-10210U — 24GB RAM — 512GB SSD — W11 PRO — BLACK — TECLADO ESPAÑOL RETROILUMINADO — RENEWED", "precio": 1188, "precio_str": "U$1,188"}, {"id": 43, "modelo": "LENOVO THINKPAD L14 GEN", "descripcion": "14\" FHD — INTEL CORE I5-1135G7 — 16GB RAM — 512GB SSD — W11", "precio": 1188, "precio_str": "U$1,188"}, {"id": 44, "modelo": "LENOVO THINKPAD T14 GEN 1", "descripcion": "14\" FHD TOUCH — INTEL CORE I5-10310U — 24GB RAM — 512GB SSD — W11 — TECLADO RETROILUMINADO — RENEWED", "precio": 1188, "precio_str": "U$1,188"}, {"id": 45, "modelo": "LENOVO THINKPAD T14 GEN 2", "descripcion": "14\" FHD TOUCH — INTEL CORE I5-1145G7 — 16GB RAM — 512GB SSD — W11 — TECLADO RETROILUMINADO — RENEWED", "precio": 1188, "precio_str": "U$1,188"}, {"id": 46, "modelo": "ASUS VIVOBOOK 15 F1504MA-SS51", "descripcion": "15.6\" FHD — INTEL CORE 5 320 — 16GB RAM — 256GB SSD — W11 — AZUL", "precio": 1194, "precio_str": "U$1,194"}, {"id": 47, "modelo": "ASUS VIVOBOOK 15 F1504MA-SS51", "descripcion": "15.6\" FHD — INTEL CORE 5 320 — 8GB RAM — 512GB SSD — W11 — AZUL", "precio": 1194, "precio_str": "U$1,194"}, {"id": 48, "modelo": "ACER ASPIRE GO 15 AG15-42P-R917", "descripcion": "15.6\" FHD — AMD RYZEN 7 7730U — 16GB RAM — 512GB SSD — W11 — SILVER", "precio": 1200, "precio_str": "U$1,200"}, {"id": 49, "modelo": "DELL 15 DC15250-5434", "descripcion": "15.6\" FHD TOUCH — INTEL CORE I5-1334U — 8GB RAM — 512GB SSD — W11 — CARBON BLACK", "precio": 1200, "precio_str": "U$1,200"}, {"id": 50, "modelo": "HP PAVILION 14", "descripcion": "14\" FHD IPS — INTEL CORE I5-1235U — 8GB RAM — 1TB SSD — W11 — TECLADO ESPAÑOL", "precio": 1212, "precio_str": "U$1,212"}, {"id": 51, "modelo": "HP 15T-FD200", "descripcion": "15.6\" HD (1366X768) — INTEL CORE ULTRA 5 225U — 16GB RAM — 512GB SSD — W11", "precio": 1224, "precio_str": "U$1,224"}, {"id": 52, "modelo": "DELL LATITUDE 5320", "descripcion": "13\" FHD — INTEL CORE I7-1185G7 — 32GB RAM — 512GB SSD — W11 PRO", "precio": 1248, "precio_str": "U$1,248"}, {"id": 53, "modelo": "DELL LATITUDE 5430", "descripcion": "14\" — INTEL CORE I7-1265U — 24GB RAM — 512GB SSD — W11 PRO", "precio": 1248, "precio_str": "U$1,248"}, {"id": 54, "modelo": "DELL LATITUDE 7455", "descripcion": "14\" 2.5K (2560X1600) TOUCH — SNAPDRAGON X PLUS X1P-64-100 — 16GB RAM — 512GB SSD — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1248, "precio_str": "U$1,248"}, {"id": 55, "modelo": "DELL PRECISION 3470", "descripcion": "14\" FHD — INTEL CORE I5-1250P — 16GB RAM — 512GB SSD — NVIDIA QUADRO T550 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1248, "precio_str": "U$1,248"}, {"id": 56, "modelo": "DELL PRECISION 3580", "descripcion": "15.6\" FHD — INTEL CORE I5-1350P — 16GB RAM — 512GB SSD — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1248, "precio_str": "U$1,248"}, {"id": 57, "modelo": "HP 15-FC0235", "descripcion": "15.6\" FHD (1920X1080) TOUCH — AMD RYZEN 7 7730U — 16GB RAM — 512GB SSD — W11 — NATURAL SILVER", "precio": 1248, "precio_str": "U$1,248"}, {"id": 58, "modelo": "LENOVO THINKPAD L14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I5-10210U — 32GB RAM — 512GB SSD — W11 PRO — BLACK — TECLADO ESPAÑOL RETROILUMINADO — RENEWED", "precio": 1248, "precio_str": "U$1,248"}, {"id": 59, "modelo": "LENOVO THINKPAD L14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I5-1135G7 — 24GB RAM — 512GB SSD — W11 PRO — BLACK — TECLADO ESPAÑOL RETROILUMINADO — RENEWED", "precio": 1248, "precio_str": "U$1,248"}, {"id": 60, "modelo": "LENOVO THINKPAD T14 GEN 1", "descripcion": "14\" FHD TOUCH — INTEL CORE I5-10310U — 32GB RAM — 512GB SSD — W11 — TECLADO RETROILUMINADO — RENEWED", "precio": 1248, "precio_str": "U$1,248"}, {"id": 61, "modelo": "LENOVO THINKPAD T14 GEN 2", "descripcion": "14\" FHD TOUCH — INTEL CORE I5-1145G7 — 24GB RAM — 512GB SSD — W11 — TECLADO RETROILUMINADO — RENEWED", "precio": 1248, "precio_str": "U$1,248"}, {"id": 62, "modelo": "LENOVO THINKPAD T14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I7-1185G7 — 16GB RAM — 512GB SSD — W11 PRO — OUTLET", "precio": 1248, "precio_str": "U$1,248"}, {"id": 63, "modelo": "LENOVO THINKPAD T14S", "descripcion": "14\" FULL HD+ (1920X1200) — INTEL CORE I5-1245U — 16GB RAM — 512GB", "precio": 1248, "precio_str": "U$1,248"}, {"id": 64, "modelo": "MICROSOFT SURFACE LAPTOP 4", "descripcion": "15\" (2256X1504) TOUCH — AMD RYZEN 7 PRO — 16GB RAM — 1TB SSD — W11 PRO — BLACK", "precio": 1248, "precio_str": "U$1,248"}, {"id": 65, "modelo": "ASUS VIVOBOOK 15 F1504MA-SS51", "descripcion": "15.6\" FHD — INTEL CORE 5 320 — 16GB RAM — 512GB SSD — W11 — AZUL", "precio": 1254, "precio_str": "U$1,254"}, {"id": 66, "modelo": "DELL 15 DC15250-5434", "descripcion": "15.6\" FHD TOUCH — INTEL CORE I5-1334U — 16GB RAM — 512GB SSD — W11 — CARBON BLACK", "precio": 1260, "precio_str": "U$1,260"}, {"id": 67, "modelo": "DELL LATITUDE 7420", "descripcion": "14\" FHD — INTEL CORE I7-1185G7 — 32GB RAM — 256GB SSD — W11 PRO — CARBON BLACK", "precio": 1260, "precio_str": "U$1,260"}, {"id": 68, "modelo": "DELL LATITUDE 7430", "descripcion": "14\" FHD TOUCH — INTEL CORE I7-1265U — 16GB RAM — 256GB SSD — W11 PRO", "precio": 1260, "precio_str": "U$1,260"}, {"id": 69, "modelo": "ASUS VIVOBOOK 15 M1502YA-BQ652W", "descripcion": "15.6\" FHD — AMD RYZEN 7 5825U — 16GB RAM — 512GB SSD — W11", "precio": 1272, "precio_str": "U$1,272"}, {"id": 70, "modelo": "HP OMNIBOOK 3 17-DG0099", "descripcion": "17.3\" FHD — INTEL CORE ULTRA 5 225U — 8GB RAM — 512GB SSD — W11 — GLACIER SILVER", "precio": 1278, "precio_str": "U$1,278"}, {"id": 71, "modelo": "HP OMNIBOOK 3 14-HZ0088DX", "descripcion": "14\" 2K OLED — SNAPDRAGON X X1-26-100 — 8GB RAM — 1TB SSD — W11 — GLACIER SILVER", "precio": 1284, "precio_str": "U$1,284"}, {"id": 72, "modelo": "LENOVO IDEAPAD SLIM 3 15AMN8", "descripcion": "15.6\" FHD — AMD RYZEN 5 40 — 8GB RAM — 1TB SSD — W11 — ABYSS BLUE", "precio": 1284, "precio_str": "U$1,284"}, {"id": 73, "modelo": "ASUS VIVOBOOK 15 M1502XA-BQ012", "descripcion": "15.6\" FHD — AMD RYZEN 7 7840HS — 8GB RAM — 512GB SSD", "precio": 1308, "precio_str": "U$1,308"}, {"id": 74, "modelo": "ASUS VIVOBOOK X515EA", "descripcion": "15.6\" FHD — INTEL CORE I7-1165G7 — 16GB RAM — 512GB SSD — TECLADO ESPAÑOL", "precio": 1308, "precio_str": "U$1,308"}, {"id": 75, "modelo": "ASUS VIVOBOOK", "descripcion": "16\" FHD+ (1920X1200) — INTEL CORE I7-1355U — 16GB RAM — 512GB SSD — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 1308, "precio_str": "U$1,308"}, {"id": 76, "modelo": "DELL DC15255-A117", "descripcion": "15.6\" FHD TOUCH — AMD RYZEN 7 7730U — 16GB RAM — 512GB SSD — W11 — BLACK", "precio": 1308, "precio_str": "U$1,308"}, {"id": 77, "modelo": "DELL LATITUDE 5430", "descripcion": "14\" — INTEL CORE I7-1265U — 32GB RAM — 512GB SSD — W11 PRO", "precio": 1308, "precio_str": "U$1,308"}, {"id": 78, "modelo": "DELL PRECISION 3560", "descripcion": "15.6\" FHD — INTEL CORE I5-1145G7 — 32GB RAM — 1TB SSD — W10 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1308, "precio_str": "U$1,308"}, {"id": 79, "modelo": "DELL PRECISION 3571", "descripcion": "15\" FHD — INTEL CORE I5-12600H — 16GB RAM — 512GB SSD — NVIDIA RTX T600 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1308, "precio_str": "U$1,308"}, {"id": 80, "modelo": "DELL PRECISION 3571", "descripcion": "15.6\" FHD TOUCH — INTEL CORE I5-12500H — 16GB RAM — 512GB SSD — NVIDIA RTX T600 4GB — W11 PRO — RENEWED", "precio": 1308, "precio_str": "U$1,308"}, {"id": 81, "modelo": "LENOVO 5 16IRU9 2-IN-1", "descripcion": "16\" WUXGA TOUCH IPS — INTEL CORE 5 120U — 16GB RAM — 512GB SSD — W11 — LUNA GREY — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 1308, "precio_str": "U$1,308"}, {"id": 82, "modelo": "LENOVO THINKPAD L14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I5-1135G7 — 32GB RAM — 512GB SSD — W11 PRO — BLACK — TECLADO ESPAÑOL RETROILUMINADO — RENEWED", "precio": 1308, "precio_str": "U$1,308"}, {"id": 83, "modelo": "LENOVO THINKPAD T14 GEN 2", "descripcion": "14\" FHD TOUCH — INTEL CORE I5-1145G7 — 40GB RAM — 512GB SSD — W11 — TECLADO RETROILUMINADO — RENEWED", "precio": 1308, "precio_str": "U$1,308"}, {"id": 84, "modelo": "LENOVO THINKPAD T14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I7-1185G7 — 24GB RAM — 512GB SSD — W11 PRO — OUTLET", "precio": 1308, "precio_str": "U$1,308"}, {"id": 85, "modelo": "LENOVO V14 G4 IRU", "descripcion": "14\" FHD — INTEL CORE I7-13620H — 16GB RAM — 512GB SSD — W11", "precio": 1308, "precio_str": "U$1,308"}, {"id": 86, "modelo": "DELL LATITUDE 5430", "descripcion": "14\" FHD — INTEL CORE I5-1235U — 32GB RAM — 512GB SSD — W11 PRO", "precio": 1320, "precio_str": "U$1,320"}, {"id": 87, "modelo": "DELL LATITUDE 5530", "descripcion": "15.6\" FHD — INTEL CORE I5-1235U — 32GB RAM — 512GB SSD — W11 PRO", "precio": 1320, "precio_str": "U$1,320"}, {"id": 88, "modelo": "DELL LATITUDE 7420", "descripcion": "14\" FHD — INTEL CORE I7-1185G7 — 32GB RAM — 512GB SSD — W11 PRO — CARBON BLACK", "precio": 1320, "precio_str": "U$1,320"}, {"id": 89, "modelo": "DELL LATITUDE 7430 2-IN-1", "descripcion": "14\" FHD TOUCH — INTEL CORE I7-1265U — 16GB RAM — 256GB SSD — W11 PRO", "precio": 1320, "precio_str": "U$1,320"}, {"id": 90, "modelo": "DELL LATITUDE 7430", "descripcion": "14\" FHD TOUCH — INTEL CORE I7-1265U — 16GB RAM — 512GB SSD — W11 PRO", "precio": 1320, "precio_str": "U$1,320"}, {"id": 91, "modelo": "DELL 15 DC15250-7427", "descripcion": "15.6\" FHD TOUCH — INTEL CORE I7-1355U — 16GB RAM — 512GB SSD — W11 — CARBON BLACK", "precio": 1332, "precio_str": "U$1,332"}, {"id": 92, "modelo": "HP OMNIBOOK 3 16-BY0205DX", "descripcion": "16\" — AMD RYZEN 5 40 — 16GB RAM — 256GB SSD — W11 — SILVER", "precio": 1332, "precio_str": "U$1,332"}, {"id": 93, "modelo": "HP PAVILION 14", "descripcion": "14\" FHD IPS — INTEL CORE I5-1235U — 16GB RAM — 1TB SSD — W11 — TECLADO ESPAÑOL", "precio": 1332, "precio_str": "U$1,332"}, {"id": 94, "modelo": "HP 15T-FD200", "descripcion": "15.6\" HD (1366X768) — INTEL CORE ULTRA 5 225U — 8GB RAM — 1TB SSD — W11", "precio": 1344, "precio_str": "U$1,344"}, {"id": 95, "modelo": "ASUS VIVOBOOK 15 F1504VAP-NB71T", "descripcion": "15.6\" FHD TOUCH — INTEL CORE 7 150U — 8GB RAM — 512GB SSD — W11", "precio": 1356, "precio_str": "U$1,356"}, {"id": 96, "modelo": "ASUS VIVOBOOK 15 M1502XA-BQ012", "descripcion": "15.6\" FHD — AMD RYZEN 7 7840HS — 16GB RAM — 512GB SSD", "precio": 1368, "precio_str": "U$1,368"}, {"id": 97, "modelo": "ASUS VIVOBOOK X515EA", "descripcion": "15.6\" FHD — INTEL CORE I7-1165G7 — 24GB RAM — 512GB SSD — TECLADO ESPAÑOL", "precio": 1368, "precio_str": "U$1,368"}, {"id": 98, "modelo": "ASUS VIVOBOOK", "descripcion": "16\" FHD+ (1920X1200) — INTEL CORE I7-1355U — 24GB RAM — 512GB SSD — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 1368, "precio_str": "U$1,368"}, {"id": 99, "modelo": "DELL DC15255-A117", "descripcion": "15.6\" FHD TOUCH — AMD RYZEN 7 7730U — 24GB RAM — 512GB SSD — W11 — BLACK", "precio": 1368, "precio_str": "U$1,368"}, {"id": 100, "modelo": "DELL PRECISION 3470", "descripcion": "14\" FHD TOUCH — INTEL CORE I7-1270P — 16GB RAM — 512GB SSD — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1368, "precio_str": "U$1,368"}, {"id": 101, "modelo": "DELL PRECISION 3570", "descripcion": "15.6\" FHD — INTEL CORE I7-1255U — 16GB RAM — 512GB SSD — NVIDIA QUADRO T550 4GB — W11 PRO — TITAN GRAY — TECLADO RETROILUMINADO, LECTOR DE HUELLA — RENEWED", "precio": 1368, "precio_str": "U$1,368"}, {"id": 102, "modelo": "DELL PRECISION 3571", "descripcion": "15\" FHD — INTEL CORE I7-12800H — 16GB RAM — 512GB SSD — NVIDIA RTX A1000 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1368, "precio_str": "U$1,368"}, {"id": 103, "modelo": "HP 17-CN4071", "descripcion": "17.3\" FHD — INTEL CORE 7 150U — 16GB RAM — 512GB SSD — W11 — SILVER — TECLADO RETROILUMINADO", "precio": 1368, "precio_str": "U$1,368"}, {"id": 104, "modelo": "LENOVO IDEAPAD SLIM 3 15AHP10", "descripcion": "15.3\" WUXGA TOUCH — AMD RYZEN 7 8840HS — 16GB RAM — 512GB SSD — W11 — LUNA GRAY", "precio": 1368, "precio_str": "U$1,368"}, {"id": 105, "modelo": "LENOVO THINKPAD L14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I5-10210U — 32GB RAM — 1TB SSD — W11 PRO — BLACK — TECLADO ESPAÑOL RETROILUMINADO — RENEWED", "precio": 1368, "precio_str": "U$1,368"}, {"id": 106, "modelo": "LENOVO THINKPAD T14 GEN 1", "descripcion": "14\" FHD TOUCH — INTEL CORE I5-10310U — 32GB RAM — 1TB SSD — W11 — TECLADO RETROILUMINADO — RENEWED", "precio": 1368, "precio_str": "U$1,368"}, {"id": 107, "modelo": "LENOVO THINKPAD T14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I7-1185G7 — 16GB RAM — 1TB SSD — W11 PRO — RENEWED", "precio": 1368, "precio_str": "U$1,368"}, {"id": 108, "modelo": "LENOVO THINKPAD T14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I7-1185G7 — 32GB RAM — 512GB SSD — W11 PRO — OUTLET", "precio": 1368, "precio_str": "U$1,368"}, {"id": 109, "modelo": "LENOVO V14 G4 IRU", "descripcion": "14\" FHD — INTEL CORE I7-13620H — 24GB RAM — 512GB SSD — W11", "precio": 1368, "precio_str": "U$1,368"}, {"id": 110, "modelo": "SAMSUNG GALAXY BOOK3 NP750XFG", "descripcion": "15.6\" FHD — INTEL CORE I7-1355U — 16GB RAM — 512GB SSD — W11 — SILVER — TECLADO RETROILUMINADO", "precio": 1368, "precio_str": "U$1,368"}, {"id": 111, "modelo": "ASUS VIVOBOOK 15 F1504MA-SS51", "descripcion": "15.6\" FHD — INTEL CORE 5 320 — 8GB RAM — 1TB SSD — W11 — AZUL", "precio": 1374, "precio_str": "U$1,374"}, {"id": 112, "modelo": "ACER ASPIRE GO 15 AG15-42P-R917", "descripcion": "15.6\" FHD — AMD RYZEN 7 7730U — 16GB RAM — 1TB SSD — W11 — SILVER", "precio": 1380, "precio_str": "U$1,380"}, {"id": 113, "modelo": "DELL 15 DC15250-5434", "descripcion": "15.6\" FHD TOUCH — INTEL CORE I5-1334U — 8GB RAM — 1TB SSD — W11 — CARBON BLACK", "precio": 1380, "precio_str": "U$1,380"}, {"id": 114, "modelo": "DELL LATITUDE 7430 2-IN-1", "descripcion": "14\" FHD TOUCH — INTEL CORE I7-1265U — 16GB RAM — 512GB SSD — W11 PRO", "precio": 1380, "precio_str": "U$1,380"}, {"id": 115, "modelo": "HP OMNIBOOK 3 16-BY0205DX", "descripcion": "16\" — AMD RYZEN 5 40 — 16GB RAM — 512GB SSD — W11 — SILVER", "precio": 1392, "precio_str": "U$1,392"}, {"id": 116, "modelo": "HP 15T-FD200", "descripcion": "15.6\" HD (1366X768) — INTEL CORE ULTRA 5 225U — 16GB RAM — 1TB SSD — W11", "precio": 1404, "precio_str": "U$1,404"}, {"id": 117, "modelo": "ASUS VIVOBOOK 15 F1504VAP-NB71T", "descripcion": "15.6\" FHD TOUCH — INTEL CORE 7 150U — 16GB RAM — 512GB SSD — W11", "precio": 1416, "precio_str": "U$1,416"}, {"id": 118, "modelo": "DELL DC15255-A117", "descripcion": "15.6\" FHD TOUCH — AMD RYZEN 7 7730U — 16GB RAM — 1TB SSD — W11 — BLACK", "precio": 1428, "precio_str": "U$1,428"}, {"id": 119, "modelo": "DELL LATITUDE 5430", "descripcion": "14\" — INTEL CORE I7-1265U — 32GB RAM — 1TB SSD — W11 PRO", "precio": 1428, "precio_str": "U$1,428"}, {"id": 120, "modelo": "DELL PRECISION 3470", "descripcion": "14\" FHD — INTEL CORE I5-1250P — 24GB RAM — 512GB SSD — NVIDIA QUADRO T550 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1428, "precio_str": "U$1,428"}, {"id": 121, "modelo": "DELL PRECISION 3571", "descripcion": "15\" FHD TOUCH — INTEL CORE I7-12800H — 16GB RAM — 512GB SSD — NVIDIA RTX T600 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1428, "precio_str": "U$1,428"}, {"id": 122, "modelo": "DELL PRECISION 3571", "descripcion": "15\" FHD — INTEL CORE I9-12900H — 16GB RAM — 512GB SSD — NVIDIA RTX T600 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1428, "precio_str": "U$1,428"}, {"id": 123, "modelo": "HP 15-FC0235", "descripcion": "15.6\" FHD (1920X1080) TOUCH — AMD RYZEN 7 7730U — 16GB RAM — 1TB SSD — W11 — NATURAL SILVER", "precio": 1428, "precio_str": "U$1,428"}, {"id": 124, "modelo": "HP 17-CN4071", "descripcion": "17.3\" FHD — INTEL CORE 7 150U — 24GB RAM — 512GB SSD — W11 — SILVER — TECLADO RETROILUMINADO", "precio": 1428, "precio_str": "U$1,428"}, {"id": 125, "modelo": "LENOVO THINKPAD L14 GEN", "descripcion": "14\" FHD — INTEL CORE I5-1135G7 — 32GB RAM — 1TB SSD — W11 PRO", "precio": 1428, "precio_str": "U$1,428"}, {"id": 126, "modelo": "LENOVO THINKPAD T14 GEN 2", "descripcion": "14\" FHD TOUCH — INTEL CORE I5-1145G7 — 40GB RAM — 1TB SSD — W11 — TECLADO RETROILUMINADO — RENEWED", "precio": 1428, "precio_str": "U$1,428"}, {"id": 127, "modelo": "LENOVO V14 G5 83HDA06JUS", "descripcion": "14\" FHD — INTEL CORE 7 240H — 16GB RAM — 1TB SSD — W11 — BUSINESS BLACK", "precio": 1428, "precio_str": "U$1,428"}, {"id": 128, "modelo": "SAMSUNG GALAXY BOOK3 NP750XFG", "descripcion": "15.6\" FHD — INTEL CORE I7-1355U — 16GB RAM — 1TB SSD — W11 — SILVER — TECLADO RETROILUMINADO", "precio": 1428, "precio_str": "U$1,428"}, {"id": 129, "modelo": "ASUS VIVOBOOK 15 F1504MA-SS51", "descripcion": "15.6\" FHD — INTEL CORE 5 320 — 16GB RAM — 1TB SSD — W11 — AZUL", "precio": 1434, "precio_str": "U$1,434"}, {"id": 130, "modelo": "DELL 15 DC15250-5434", "descripcion": "15.6\" FHD TOUCH — INTEL CORE I5-1334U — 16GB RAM — 1TB SSD — W11 — CARBON BLACK", "precio": 1440, "precio_str": "U$1,440"}, {"id": 131, "modelo": "DELL DC15250", "descripcion": "15.6\" FHD — INTEL CORE I7-1355U — 16GB RAM — 1TB SSD — W11 — BLACK", "precio": 1440, "precio_str": "U$1,440"}, {"id": 132, "modelo": "DELL LATITUDE 5530", "descripcion": "15.6\" FHD — INTEL CORE I5-1235U — 32GB RAM — 1TB SSD — W11 PRO", "precio": 1440, "precio_str": "U$1,440"}, {"id": 133, "modelo": "LENOVO IDEAPAD SLIM 3 15ARP10 83K700TUUS", "descripcion": "15.3\" FHD TOUCH — AMD RYZEN 7 170 — 16GB RAM — 512GB SSD — W11 — LUNA GREY", "precio": 1440, "precio_str": "U$1,440"}, {"id": 134, "modelo": "ACER ASPIRE 16 AI A16-52MT-78LQ", "descripcion": "16\" WUXGA (1920X1200) TOUCH 120HZ — INTEL CORE ULTRA 7 256V — 16GB RAM — 512GB SSD — W11 — IRON", "precio": 1452, "precio_str": "U$1,452"}, {"id": 135, "modelo": "ASUS VIVOBOOK 15 M1502YA-BQ652W", "descripcion": "15.6\" FHD — AMD RYZEN 7 5825U — 16GB RAM — 1TB SSD — W11", "precio": 1452, "precio_str": "U$1,452"}, {"id": 136, "modelo": "HP OMNIBOOK 3 17-DG0099", "descripcion": "17.3\" FHD — INTEL CORE ULTRA 5 225U — 8GB RAM — 1TB SSD — W11 — GLACIER SILVER", "precio": 1458, "precio_str": "U$1,458"}, {"id": 137, "modelo": "ASUS VIVOBOOK 15 M1502XA-BQ012", "descripcion": "15.6\" FHD — AMD RYZEN 7 7840HS — 8GB RAM — 1TB SSD", "precio": 1488, "precio_str": "U$1,488"}, {"id": 138, "modelo": "ASUS VIVOBOOK", "descripcion": "15.6\" FHD — INTEL CORE I9-13900H — 16GB RAM — 1TB SSD — W11", "precio": 1488, "precio_str": "U$1,488"}, {"id": 139, "modelo": "DELL PRECISION 3571", "descripcion": "15\" FHD — INTEL CORE I5-12600H — 24GB RAM — 512GB SSD — NVIDIA RTX T600 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1488, "precio_str": "U$1,488"}, {"id": 140, "modelo": "HP 17-CN4071", "descripcion": "17.3\" FHD — INTEL CORE 7 150U — 16GB RAM — 1TB SSD — W11 — SILVER — TECLADO RETROILUMINADO", "precio": 1488, "precio_str": "U$1,488"}, {"id": 141, "modelo": "HP 17-CN4071", "descripcion": "17.3\" FHD — INTEL CORE 7 150U — 32GB RAM — 512GB SSD — W11 — SILVER — TECLADO RETROILUMINADO", "precio": 1488, "precio_str": "U$1,488"}, {"id": 142, "modelo": "LENOVO IDEAPAD SLIM 3 15IWC11 83RR0000US", "descripcion": "15.3\" WUXGA TOUCH — INTEL CORE 7 350 — 16GB RAM — 512GB SSD — W11 — COSMIC BLUE", "precio": 1488, "precio_str": "U$1,488"}, {"id": 143, "modelo": "LENOVO THINKPAD T14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I7-1185G7 — 40GB RAM — 512GB SSD — W11 PRO — RENEWED", "precio": 1488, "precio_str": "U$1,488"}, {"id": 144, "modelo": "LENOVO THINKPAD X13 GEN 1", "descripcion": "13.3\" FULL HD+ — INTEL CORE I7-1270P — 32GB RAM — 512GB SSD — W11 PRO — RENEWED", "precio": 1488, "precio_str": "U$1,488"}, {"id": 145, "modelo": "DELL LATITUDE 7420", "descripcion": "14\" FHD — INTEL CORE I7-1185G7 — 32GB RAM — 1TB SSD — W11 PRO — CARBON BLACK", "precio": 1500, "precio_str": "U$1,500"}, {"id": 146, "modelo": "DELL LATITUDE 7430", "descripcion": "14\" FHD TOUCH — INTEL CORE I7-1265U — 32GB RAM — 512GB SSD —", "precio": 1500, "precio_str": "U$1,500"}, {"id": 147, "modelo": "LENOVO IDEAPAD 5 2-IN-1 16AHP9", "descripcion": "16\" WUXGA (1920X1200) TOUCH — AMD RYZEN 7 8845HS — 16GB RAM — 512GB SSD — W11 — LUNA GREY", "precio": 1500, "precio_str": "U$1,500"}, {"id": 148, "modelo": "LENOVO LOQ ESSENTIAL 15IAX9E", "descripcion": "15.6\" FHD IPS 144HZ — INTEL CORE I5-12450HX — 8GB RAM — 512GB SSD — NVIDIA RTX 3050 6GB", "precio": 1506, "precio_str": "U$1,506"}, {"id": 149, "modelo": "DELL 15 DC15250-7427", "descripcion": "15.6\" FHD TOUCH — INTEL CORE I7-1355U — 16GB RAM — 1TB SSD — W11 — CARBON BLACK", "precio": 1512, "precio_str": "U$1,512"}, {"id": 150, "modelo": "LENOVO YOGA 7 2-IN-1 16AGP11", "descripcion": "16\" (1920X1200) TOUCH — AMD RYZEN AI 5 430 — 16GB RAM — 512GB SSD — W11 — SEASHELL — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 1512, "precio_str": "U$1,512"}, {"id": 151, "modelo": "ASUS VIVOBOOK 15 F1504VAP-NB71T", "descripcion": "15.6\" FHD TOUCH — INTEL CORE 7 150U — 8GB RAM — 1TB SSD — W11", "precio": 1536, "precio_str": "U$1,536"}, {"id": 152, "modelo": "ASUS VIVOBOOK 15 M1502XA-BQ012", "descripcion": "15.6\" FHD — AMD RYZEN 7 7840HS — 16GB RAM — 1TB SSD", "precio": 1548, "precio_str": "U$1,548"}, {"id": 153, "modelo": "ASUS VIVOBOOK", "descripcion": "15.6\" FHD — INTEL CORE I9-13900H — 24GB RAM — 1TB SSD — W11", "precio": 1548, "precio_str": "U$1,548"}, {"id": 154, "modelo": "DELL DC15255-A117", "descripcion": "15.6\" FHD TOUCH — AMD RYZEN 7 7730U — 32GB RAM — 1TB SSD — W11 — BLACK", "precio": 1548, "precio_str": "U$1,548"}, {"id": 155, "modelo": "DELL PRECISION 3470", "descripcion": "14\" FHD TOUCH — INTEL CORE I7-1270P — 24GB RAM — 512GB SSD — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1548, "precio_str": "U$1,548"}, {"id": 156, "modelo": "DELL PRECISION 3570", "descripcion": "15.6\" FHD — INTEL CORE I7-1255U — 24GB RAM — 512GB SSD — NVIDIA QUADRO T550 4GB — W11 PRO — TITAN GRAY — TECLADO RETROILUMINADO, LECTOR DE HUELLA — RENEWED", "precio": 1548, "precio_str": "U$1,548"}, {"id": 157, "modelo": "DELL PRECISION 3571", "descripcion": "15\" FHD — INTEL CORE I7-12800H — 24GB RAM — 512GB SSD — NVIDIA RTX A1000 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1548, "precio_str": "U$1,548"}, {"id": 158, "modelo": "LENOVO IDEAPAD SLIM 3 15AHP10", "descripcion": "15.3\" WUXGA TOUCH — AMD RYZEN 7 8840HS — 24GB RAM — 512GB SSD — W11 — LUNA GRAY", "precio": 1548, "precio_str": "U$1,548"}, {"id": 159, "modelo": "LENOVO THINKPAD T14 GEN 3", "descripcion": "14\" FULL HD+ — INTEL CORE I7-1265U — 32GB RAM — 512GB SSD — W11 PRO — RENEWED", "precio": 1548, "precio_str": "U$1,548"}, {"id": 160, "modelo": "DELL LATITUDE 7430 2-IN-1", "descripcion": "14\" FHD TOUCH — INTEL CORE I7-1265U — 32GB RAM — 512GB SSD — W11 PRO", "precio": 1560, "precio_str": "U$1,560"}, {"id": 161, "modelo": "HP OMNIBOOK X FLIP 16-AS0023DX 2-IN-1", "descripcion": "16\" WUXGA (1920X1200) TOUCH — INTEL CORE ULTRA 7 256V — 16GB RAM — 1TB SSD — W11 — ECLIPSE GRAY", "precio": 1560, "precio_str": "U$1,560"}, {"id": 162, "modelo": "LENOVO LOQ ESSENTIAL 15IAX9E", "descripcion": "15.6\" FHD IPS 144HZ — INTEL CORE I5-12450HX — 16GB RAM — 512GB SSD — NVIDIA RTX 3050 6GB", "precio": 1566, "precio_str": "U$1,566"}, {"id": 163, "modelo": "ASUS TUF FA506NCG-HN857W", "descripcion": "15.6\" 144HZ — AMD RYZEN 7 8845HS — 8GB RAM — 512GB SSD — NVIDIA RTX 3050 4GB — W11 — TECLADO ESPAÑOL", "precio": 1572, "precio_str": "U$1,572"}, {"id": 164, "modelo": "HP OMNIBOOK 3 16-BY0205DX", "descripcion": "16\" — AMD RYZEN 5 40 — 16GB RAM — 1TB SSD — W11 — SILVER", "precio": 1572, "precio_str": "U$1,572"}, {"id": 165, "modelo": "SAMSUNG GALAXY BOOK4 NP750XGK-LS2US", "descripcion": "15.6\" FHD — INTEL CORE 7 150U — 16GB RAM — 512GB SSD — W11 — SILVER", "precio": 1584, "precio_str": "U$1,584"}, {"id": 166, "modelo": "ASUS VIVOBOOK 15", "descripcion": "15.6\" FHD TOUCH — INTEL CORE 7 150U — 16GB RAM — 1TB SSD — W11", "precio": 1596, "precio_str": "U$1,596"}, {"id": 167, "modelo": "ASUS TUF FA506NCQ-HN013W", "descripcion": "15.6\" FHD 144HZ — AMD RYZEN 7 170 — 16GB RAM — 512GB SSD — NVIDIA RTX 3050 4GB — W11 — TECLADO ESPAÑOL RETROILUMINADO", "precio": 1608, "precio_str": "U$1,608"}, {"id": 168, "modelo": "ASUS VIVOBOOK X515EA", "descripcion": "15.6\" FHD — INTEL CORE I7-1165G7 — 40GB RAM — 1TB SSD — TECLADO ESPAÑOL", "precio": 1608, "precio_str": "U$1,608"}, {"id": 169, "modelo": "ASUS VIVOBOOK", "descripcion": "16\" FHD+ (1920X1200) — INTEL CORE I7-1355U — 40GB RAM — 1TB SSD — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 1608, "precio_str": "U$1,608"}, {"id": 170, "modelo": "DELL PRECISION 3470", "descripcion": "14\" FHD — INTEL CORE I5-1250P — 32GB RAM — 512GB SSD — NVIDIA QUADRO T550 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1608, "precio_str": "U$1,608"}, {"id": 171, "modelo": "DELL PRECISION 3571", "descripcion": "15\" FHD TOUCH — INTEL CORE I7-12800H — 24GB RAM — 512GB SSD — NVIDIA RTX T600 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1608, "precio_str": "U$1,608"}, {"id": 172, "modelo": "DELL PRECISION 3571", "descripcion": "15\" FHD — INTEL CORE I9-12900H — 24GB RAM — 512GB SSD — NVIDIA RTX T600 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1608, "precio_str": "U$1,608"}, {"id": 173, "modelo": "DELL PRECISION 3580", "descripcion": "15.6\" FHD — INTEL CORE I7-1370P — 16GB RAM — 512GB SSD — NVIDIA RTX A500 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1608, "precio_str": "U$1,608"}, {"id": 174, "modelo": "HP 17-CN4071", "descripcion": "17.3\" FHD — INTEL CORE 7 150U — 32GB RAM — 1TB SSD — W11 — SILVER — TECLADO RETROILUMINADO", "precio": 1608, "precio_str": "U$1,608"}, {"id": 175, "modelo": "LENOVO THINKPAD T14 GEN 2", "descripcion": "14\" FHD — INTEL CORE I7-1185G7 — 40GB RAM — 1TB SSD — W11 PRO — RENEWED", "precio": 1608, "precio_str": "U$1,608"}, {"id": 176, "modelo": "LENOVO THINKPAD X13 GEN 1", "descripcion": "13.3\" FULL HD+ — INTEL CORE I7-1270P — 32GB RAM — 1TB SSD — W11 PRO — RENEWED", "precio": 1608, "precio_str": "U$1,608"}, {"id": 177, "modelo": "LENOVO V14 G4 IRU", "descripcion": "14\" FHD — INTEL CORE I7-13620H — 40GB RAM — 1TB SSD — W11", "precio": 1608, "precio_str": "U$1,608"}, {"id": 178, "modelo": "HP VICTUS 15-FA2013", "descripcion": "15.6\" FHD 144HZ — INTEL CORE I5-13420H — 16GB RAM — 512GB SSD — NVIDIA RTX 3050 6GB — W11 — MICA SILVER — TECLADO RETROILUMINADO", "precio": 1620, "precio_str": "U$1,620"}, {"id": 179, "modelo": "LENOVO IDEAPAD SLIM 3 15ARP10 83K700TUUS", "descripcion": "15.3\" FHD TOUCH — AMD RYZEN 7 170 — 16GB RAM — 1TB SSD — W11 — LUNA GREY", "precio": 1620, "precio_str": "U$1,620"}, {"id": 180, "modelo": "ASUS TUF FA506NCG-HN857W", "descripcion": "15.6\" 144HZ — AMD RYZEN 7 8845HS — 16GB RAM — 512GB SSD — NVIDIA RTX 3050 4GB — W11 — TECLADO ESPAÑOL", "precio": 1626, "precio_str": "U$1,626"}, {"id": 181, "modelo": "ACER ASPIRE 16 AI A16-52MT-78LQ", "descripcion": "16\" WUXGA (1920X1200) TOUCH 120HZ — INTEL CORE ULTRA 7 256V — 16GB RAM — 1TB SSD — W11 — IRON", "precio": 1632, "precio_str": "U$1,632"}, {"id": 182, "modelo": "ASUS VIVOBOOK", "descripcion": "15.6\" FHD — INTEL CORE I9-13900H — 40GB RAM — 1TB SSD — W11", "precio": 1668, "precio_str": "U$1,668"}, {"id": 183, "modelo": "DELL DC15255-A117", "descripcion": "15.6\" FHD TOUCH — AMD RYZEN 7 7730U — 48GB RAM — 1TB SSD — W11 — BLACK", "precio": 1668, "precio_str": "U$1,668"}, {"id": 184, "modelo": "DELL PRECISION 5560", "descripcion": "15.6\" UHD 4K (3840X2400) TOUCH — INTEL XEON W-11955M — 32GB RAM — 1TB SSD — NVIDIA RTX A2000 4GB — W11 — TECLADO RETROILUMINADO — RENEWED", "precio": 1668, "precio_str": "U$1,668"}, {"id": 185, "modelo": "LENOVO IDEAPAD SLIM 3 15IWC11 83RR0000US", "descripcion": "15.3\" WUXGA TOUCH — INTEL CORE 7 350 — 16GB RAM — 1TB SSD — W11 — COSMIC BLUE", "precio": 1668, "precio_str": "U$1,668"}, {"id": 186, "modelo": "LENOVO THINKPAD T14 GEN 3", "descripcion": "14\" FULL HD+ — INTEL CORE I7-1265U — 32GB RAM — 1TB SSD — W11 PRO — RENEWED", "precio": 1668, "precio_str": "U$1,668"}, {"id": 187, "modelo": "DELL LATITUDE 7430", "descripcion": "14\" FHD TOUCH — INTEL CORE I7-1265U — 32GB RAM — 1TB SSD — W11 PRO", "precio": 1680, "precio_str": "U$1,680"}, {"id": 188, "modelo": "LENOVO IDEAPAD 5 2-IN-1 16AHP9", "descripcion": "16\" WUXGA (1920X1200) TOUCH — AMD RYZEN 7 8845HS — 16GB RAM — 1TB SSD — W11 — LUNA GREY", "precio": 1680, "precio_str": "U$1,680"}, {"id": 189, "modelo": "LENOVO LOQ ESSENTIAL 15IAX9E", "descripcion": "15.6\" FHD IPS 144HZ — INTEL CORE I5-12450HX — 8GB RAM — 1TB SSD — NVIDIA RTX 3050 6GB", "precio": 1686, "precio_str": "U$1,686"}, {"id": 190, "modelo": "ACER ASPIRE AI A14-52MT-94H5", "descripcion": "14\" WUXGA TOUCH — INTEL CORE ULTRA 9 288V — 32GB RAM — 1TB SSD — W11 — IRON GRAY", "precio": 1692, "precio_str": "U$1,692"}, {"id": 191, "modelo": "LENOVO YOGA 7 2-IN-1 16AGP11", "descripcion": "16\" (1920X1200) TOUCH — AMD RYZEN AI 5 430 — 16GB RAM — 1TB SSD — W11 — SEASHELL — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 1692, "precio_str": "U$1,692"}, {"id": 192, "modelo": "MSI THIN 15 B7VE-214US", "descripcion": "15.6\" FHD 144HZ — AMD RYZEN 7 7735HS — 16GB RAM — 512GB SSD — NVIDIA RTX 4050 6GB — W11", "precio": 1692, "precio_str": "U$1,692"}, {"id": 193, "modelo": "DELL PRECISION 3470", "descripcion": "14\" FHD — INTEL CORE I5-1250P — 32GB RAM — 1TB SSD — NVIDIA QUADRO T550 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1728, "precio_str": "U$1,728"}, {"id": 194, "modelo": "DELL PRECISION 3570", "descripcion": "15.6\" FHD — INTEL CORE I7-1255U — 32GB RAM — 512GB SSD — NVIDIA QUADRO T550 4GB — W11 PRO — TITAN GRAY — TECLADO RETROILUMINADO, LECTOR DE HUELLA — RENEWED", "precio": 1728, "precio_str": "U$1,728"}, {"id": 195, "modelo": "DELL PRECISION 3571", "descripcion": "15\" FHD — INTEL CORE I7-12800H — 32GB RAM — 512GB SSD — NVIDIA RTX A1000 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1728, "precio_str": "U$1,728"}, {"id": 196, "modelo": "HP 17-CN4071", "descripcion": "17.3\" FHD — INTEL CORE 7 150U — 48GB RAM — 1TB SSD — W11 — SILVER — TECLADO RETROILUMINADO", "precio": 1728, "precio_str": "U$1,728"}, {"id": 197, "modelo": "DELL LATITUDE 7430 2-IN-1", "descripcion": "14\" FHD TOUCH — INTEL CORE I7-1265U — 32GB RAM — 1TB SSD — W11 PRO", "precio": 1740, "precio_str": "U$1,740"}, {"id": 198, "modelo": "LENOVO LOQ ESSENTIAL 15IAX9E", "descripcion": "15.6\" FHD IPS 144HZ — INTEL CORE I5-12450HX — 16GB RAM — 1TB SSD — NVIDIA RTX 3050 6GB", "precio": 1746, "precio_str": "U$1,746"}, {"id": 199, "modelo": "ASUS TUF FA506NCG-HN857W", "descripcion": "15.6\" 144HZ — AMD RYZEN 7 8845HS — 8GB RAM — 1TB SSD — NVIDIA RTX 3050 4GB — W11 — TECLADO ESPAÑOL", "precio": 1752, "precio_str": "U$1,752"}, {"id": 200, "modelo": "HP VICTUS 15-FB3093", "descripcion": "15.6\" FHD 144HZ — AMD RYZEN 7 7445HS — 16GB RAM — 512GB SSD — NVIDIA RTX 4050 6GB — W11 — MICA SILVER", "precio": 1752, "precio_str": "U$1,752"}, {"id": 201, "modelo": "SAMSUNG GALAXY BOOK4 NP750XGK-LS2US", "descripcion": "15.6\" FHD — INTEL CORE 7 150U — 16GB RAM — 1TB SSD — W11 — SILVER", "precio": 1752, "precio_str": "U$1,752"}, {"id": 202, "modelo": "ASUS TUF FA506NCQ-HN013W", "descripcion": "15.6\" FHD 144HZ — AMD RYZEN 7 170 — 24GB RAM — 512GB SSD — NVIDIA RTX 3050 4GB — W11 — TECLADO ESPAÑOL RETROILUMINADO", "precio": 1800, "precio_str": "U$1,800"}, {"id": 203, "modelo": "DELL DC15255-A117", "descripcion": "15.6\" FHD TOUCH — AMD RYZEN 7 7730U — 64GB RAM — 1TB SSD — W11 — BLACK", "precio": 1800, "precio_str": "U$1,800"}, {"id": 204, "modelo": "DELL PRECISION 3571", "descripcion": "15\" FHD TOUCH — INTEL CORE I7-12800H — 32GB RAM — 512GB SSD — NVIDIA RTX T600 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1800, "precio_str": "U$1,800"}, {"id": 205, "modelo": "DELL PRECISION 3571", "descripcion": "15\" FHD — INTEL CORE I9-12900H — 32GB RAM — 512GB SSD — NVIDIA", "precio": 1800, "precio_str": "U$1,800"}, {"id": 206, "modelo": "DELL PRECISION 3580", "descripcion": "15.6\" FHD — INTEL CORE I7-1370P — 24GB RAM — 512GB SSD — NVIDIA RTX A500 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1800, "precio_str": "U$1,800"}, {"id": 207, "modelo": "DELL PRECISION 3581", "descripcion": "15.6\" FHD — INTEL CORE I7-13700H — 16GB RAM — 512GB SSD — NVIDIA RTX A1000 6GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1800, "precio_str": "U$1,800"}, {"id": 208, "modelo": "HP OMNIBOOK 7 17-DC0373", "descripcion": "17.3\" FHD TOUCH — INTEL CORE ULTRA 7 258V — 32GB RAM — 1TB SSD — W11 — SILVER — TECLADO RETROILUMINADO", "precio": 1800, "precio_str": "U$1,800"}, {"id": 209, "modelo": "HP VICTUS 15-FA2013", "descripcion": "15.6\" FHD 144HZ — INTEL CORE I5-13420H — 16GB RAM — 1TB SSD — NVIDIA RTX 3050 6GB — W11 — MICA SILVER — TECLADO RETROILUMINADO", "precio": 1800, "precio_str": "U$1,800"}, {"id": 210, "modelo": "LENOVO THINKPAD T14 GEN 3", "descripcion": "14\" FULL HD+ — INTEL CORE I7-1265U — 48GB RAM — 1TB SSD — W11 PRO — RENEWED", "precio": 1800, "precio_str": "U$1,800"}, {"id": 211, "modelo": "ASUS TUF FA506NCG-HN857W", "descripcion": "15.6\" 144HZ — AMD RYZEN 7 8845HS — 16GB RAM — 1TB SSD — NVIDIA RTX 3050 4GB — W11 — TECLADO ESPAÑOL", "precio": 1806, "precio_str": "U$1,806"}, {"id": 212, "modelo": "LENOVO LOQ 15ARP10E", "descripcion": "15.6\" FHD 144HZ — AMD RYZEN 7 170 — 16GB RAM — 512GB SSD — NVIDIA RTX 4050 6GB — W11 — LUNA GRAY — TECLADO RETROILUMINADO", "precio": 1806, "precio_str": "U$1,806"}, {"id": 213, "modelo": "DELL ALIENWARE 15 LDA15265-5263", "descripcion": "15.3\" WUXGA — AMD RYZEN 5 220 — 16GB RAM — 512GB SSD — NVIDIA RTX 4050 6GB — W11 — NOVA BLACK", "precio": 1812, "precio_str": "U$1,812"}, {"id": 214, "modelo": "DELL PRECISION 3470", "descripcion": "14\" FHD TOUCH — INTEL CORE I7-1270P — 32GB RAM — 1TB SSD — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1860, "precio_str": "U$1,860"}, {"id": 215, "modelo": "DELL PRECISION 3571", "descripcion": "15\" FHD — INTEL CORE I7-12800H — 32GB RAM — 1TB SSD — NVIDIA RTX A1000 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1860, "precio_str": "U$1,860"}, {"id": 216, "modelo": "HP 17-CN4071", "descripcion": "17.3\" FHD — INTEL CORE 7 150U — 64GB RAM — 1TB SSD — W11 — SILVER — TECLADO RETROILUMINADO", "precio": 1860, "precio_str": "U$1,860"}, {"id": 217, "modelo": "HP OMNIBOOK X FLIP 16-AR0033DX 2-IN-1", "descripcion": "16\" WUXGA (1920X1200) TOUCH — AMD RYZEN AI 7 350 — 24GB RAM — 1TB SSD — W11 — METEOR SILVER — CÁMARA IR 5MP", "precio": 1860, "precio_str": "U$1,860"}, {"id": 218, "modelo": "MSI THIN 15 B7VE-214US", "descripcion": "15.6\" FHD 144HZ — AMD RYZEN 7 7735HS — 16GB RAM — 1TB SSD — NVIDIA RTX 4050 6GB — W11", "precio": 1872, "precio_str": "U$1,872"}, {"id": 219, "modelo": "ACER ASPIRE GO 15 AG15-42P-R917", "descripcion": "15.6\" FHD — AMD RYZEN 7 7730U — 32GB RAM — 1TB SSD — W11 — SILVER", "precio": 1920, "precio_str": "U$1,920"}, {"id": 220, "modelo": "ASUS TUF A16 FA607NUQ", "descripcion": "16\" WUXGA 144HZ IPS — AMD RYZEN 7 170 — 16GB RAM — 512GB SSD — NVIDIA RTX 4050 6GB — W11 — MECHA GRAY — TECLADO RETROILUMINADO RGB", "precio": 1920, "precio_str": "U$1,920"}, {"id": 221, "modelo": "ASUS VIVOBOOK S5406SA-WH79", "descripcion": "14.5\" FULL HD+ OLED — INTEL CORE ULTRA 7 258V — 32GB RAM — 1TB SSD — W11 — NEUTRAL BLACK — TECLADO RETROILUMINADO", "precio": 1920, "precio_str": "U$1,920"}, {"id": 222, "modelo": "DELL PRECISION 3571", "descripcion": "15\" FHD — INTEL CORE I9-12900H — 32GB RAM — 1TB SSD — NVIDIA RTX T600 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1920, "precio_str": "U$1,920"}, {"id": 223, "modelo": "DELL PRECISION 3580", "descripcion": "15.6\" FHD — INTEL CORE I7-1370P — 24GB RAM — 1TB SSD — NVIDIA RTX A500 4GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1920, "precio_str": "U$1,920"}, {"id": 224, "modelo": "LENOVO IDEAPAD SLIM 3 15AHP10", "descripcion": "15.3\" WUXGA TOUCH — AMD RYZEN 7 8840HS — 40GB RAM — 1TB SSD — W11 — LUNA GRAY", "precio": 1920, "precio_str": "U$1,920"}, {"id": 225, "modelo": "LENOVO THINKPAD T14 GEN 3", "descripcion": "14\" FULL HD+ — INTEL CORE I7-1265U — 64GB RAM — 1TB SSD — W11 PRO — RENEWED", "precio": 1920, "precio_str": "U$1,920"}, {"id": 226, "modelo": "GIGABYTE GAMING A16", "descripcion": "16\" WUXGA (1920X1200) 165HZ — AMD RYZEN 7 170 — 16GB RAM — 512GB SSD — NVIDIA RTX 5050 8GB — W11 — BLACK STEEL — TECLADO RETROILUMINADO", "precio": 1932, "precio_str": "U$1,932"}, {"id": 227, "modelo": "HP VICTUS 15-FB3093", "descripcion": "15.6\" FHD 144HZ — AMD RYZEN 7 7445HS — 16GB RAM — 1TB SSD — NVIDIA RTX 4050 6GB — W11 — MICA SILVER", "precio": 1932, "precio_str": "U$1,932"}, {"id": 228, "modelo": "ASUS TUF FA506NCQ-HN013W", "descripcion": "15.6\" FHD 144HZ — AMD RYZEN 7 170 — 32GB RAM — 512GB SSD — NVIDIA RTX 3050 4GB — W11 — TECLADO ESPAÑOL RETROILUMINADO", "precio": 1980, "precio_str": "U$1,980"}, {"id": 229, "modelo": "DELL ALIENWARE AURORA 16", "descripcion": "16\" (2560X1600) 120HZ — INTEL CORE 7 240H — 16GB RAM — 512GB SSD — NVIDIA RTX 4050 6GB — W11 — BLUE — TECLADO RETROILUMINADO", "precio": 1980, "precio_str": "U$1,980"}, {"id": 230, "modelo": "DELL PRECISION 3581", "descripcion": "15.6\" FHD — INTEL CORE I7-13700H — 24GB RAM — 512GB SSD — NVIDIA RTX A1000 6GB — W11 PRO — TECLADO RETROILUMINADO — RENEWED", "precio": 1980, "precio_str": "U$1,980"}, {"id": 231, "modelo": "HP OMNIBOOK 5 16-CD0075", "descripcion": "16\" (1920X1200) TOUCH — INTEL CORE ULTRA 7 355 — 32GB RAM — 1TB SSD — W11 — TECLADO RETROILUMINADO", "precio": 1980, "precio_str": "U$1,980"}, {"id": 232, "modelo": "LENOVO LOQ 15ARP10E", "descripcion": "15.6\" FHD 144HZ — AMD RYZEN 7 170 — 16GB RAM — 1TB SSD — NVIDIA RTX 4050 6GB — W11 — LUNA GRAY — TECLADO RETROILUMINADO", "precio": 1986, "precio_str": "U$1,986"}, {"id": 233, "modelo": "DELL ALIENWARE 15 LDA15265-5263", "descripcion": "15.3\" WUXGA — AMD RYZEN 5 220 — 16GB RAM — 1TB SSD — NVIDIA RTX 4050 6GB — W11 — NOVA BLACK", "precio": 1992, "precio_str": "U$1,992"}, {"id": 234, "modelo": "LENOVO LOQ 15ARP10E", "descripcion": "15.6\" FHD 144HZ — AMD RYZEN 7 170 — 24GB RAM — 512GB SSD — NVIDIA RTX 4050 6GB — W11 — LUNA GRAY — TECLADO RETROILUMINADO", "precio": 2040, "precio_str": "U$2,040"}, {"id": 235, "modelo": "LENOVO THINKPAD T14S GEN 7", "descripcion": "14.1\" FULL HD+ (1920X1200) TOUCH — INTEL CORE ULTRA 7 365 — 32GB RAM — 512GB SSD — W11 — TECLADO ESPAÑOL RETROILUMINADO", "precio": 2040, "precio_str": "U$2,040"}, {"id": 236, "modelo": "DELL ALIENWARE AURORA 16", "descripcion": "16\" (2560X1600) 120HZ — INTEL CORE 7 240H — 16GB RAM — 512GB SSD — NVIDIA RTX 5050 8GB — W11 — BLUE — TECLADO RETROILUMINADO", "precio": 2094, "precio_str": "U$2,094"}, {"id": 237, "modelo": "ASUS TUF A16 FA607NUQ", "descripcion": "16\" WUXGA 144HZ IPS — AMD RYZEN 7 170 — 24GB RAM — 512GB SSD — NVIDIA RTX 4050 6GB — W11 — MECHA GRAY — TECLADO RETROILUMINADO RGB", "precio": 2100, "precio_str": "U$2,100"}, {"id": 238, "modelo": "ASUS TUF FA506NCQ-HN013W", "descripcion": "15.6\" FHD 144HZ — AMD RYZEN 7 170 — 32GB RAM — 1TB SSD — NVIDIA RTX 3050 4GB — W11 — TECLADO ESPAÑOL RETROILUMINADO", "precio": 2100, "precio_str": "U$2,100"}, {"id": 239, "modelo": "DELL ALIENWARE AURORA 16", "descripcion": "16\" (2560X1600) 120HZ — INTEL CORE 7 240H — 16GB RAM — 1TB SSD — NVIDIA RTX 4050 6GB — W11 — BLUE — TECLADO RETROILUMINADO", "precio": 2100, "precio_str": "U$2,100"}, {"id": 240, "modelo": "DELL PRECISION 3580", "descripcion": "15.6\" FHD — INTEL CORE I7-1370P — 32GB RAM — 1TB SSD — NVIDIA RTX A500 4GB — W11 PRO — TECLADO RETROILUMINADO", "precio": 2100, "precio_str": "U$2,100"}, {"id": 241, "modelo": "LENOVO LOQ ESSENTIAL 15IAX9E", "descripcion": "15.6\" FHD IPS 144HZ — INTEL CORE I5-12450HX — 32GB RAM — 512GB SSD — NVIDIA RTX 3050 6GB", "precio": 2106, "precio_str": "U$2,106"}, {"id": 242, "modelo": "GIGABYTE GAMING A16", "descripcion": "16\" WUXGA (1920X1200) 165HZ — AMD RYZEN 7 170 — 16GB RAM — 1TB SSD — NVIDIA RTX 5050 8GB — W11 — BLACK STEEL — TECLADO RETROILUMINADO", "precio": 2112, "precio_str": "U$2,112"}, {"id": 243, "modelo": "MSI CYBORG 15", "descripcion": "15.6\" FHD 144HZ — INTEL CORE 7 240H — 16GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — PLATINUM GRAY — TECLADO RETROILUMINADO", "precio": 2124, "precio_str": "U$2,124"}, {"id": 244, "modelo": "GIGABYTE GAMING A16", "descripcion": "16\" WUXGA 165HZ — INTEL CORE I7-13620H — 16GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — BLACK — TECLADO RETROILUMINADO", "precio": 2130, "precio_str": "U$2,130"}, {"id": 245, "modelo": "DELL ALIENWARE AURORA 16", "descripcion": "16\" (2560X1600) 120HZ — INTEL CORE 7 240H — 24GB RAM — 512GB SSD — NVIDIA RTX 4050 6GB — W11 — BLUE — TECLADO RETROILUMINADO", "precio": 2160, "precio_str": "U$2,160"}, {"id": 246, "modelo": "DELL PRECISION 3581", "descripcion": "15.6\" FHD — INTEL CORE I7-13700H — 32GB RAM — 512GB SSD — NVIDIA RTX A1000 6GB — W11 PRO — TECLADO RETROILUMINADO", "precio": 2160, "precio_str": "U$2,160"}, {"id": 247, "modelo": "HP OMNIBOOK 5 16-AF1095", "descripcion": "16\" (1920X1200) TOUCH — INTEL CORE ULTRA 9 285H — 32GB RAM — 1TB SSD — W11 — GLACIER SILVER — TECLADO RETROILUMINADO", "precio": 2160, "precio_str": "U$2,160"}, {"id": 248, "modelo": "HP OMNIBOOK X 17-DD0043", "descripcion": "17.3\" FHD TOUCH — INTEL CORE ULTRA 9 288V — 32GB RAM — 2TB SSD — W11 — GLACIER SILVER — TECLADO RETROILUMINADO", "precio": 2160, "precio_str": "U$2,160"}, {"id": 249, "modelo": "HP VICTUS 15-FA2013", "descripcion": "15.6\" FHD 144HZ — INTEL CORE I5-13420H — 32GB RAM — 512GB SSD — NVIDIA RTX 3050 6GB — W11 — MICA SILVER — TECLADO RETROILUMINADO", "precio": 2160, "precio_str": "U$2,160"}, {"id": 250, "modelo": "ACER NITRO V 15 ANV15-52-74SD", "descripcion": "15.6\" FHD 165HZ — INTEL CORE I7-13620H — 16GB RAM — 512GB SSD — NVIDIA RTX 5060 8GB — W11 — BLACK — TECLADO RETROILUMINADO", "precio": 2166, "precio_str": "U$2,166"}, {"id": 251, "modelo": "ASUS TUF FA506NCG-HN857W", "descripcion": "15.6\" 144HZ — AMD RYZEN 7 8845HS — 32GB RAM — 512GB SSD — NVIDIA RTX 3050 4GB — W11 — TECLADO ESPAÑOL", "precio": 2166, "precio_str": "U$2,166"}, {"id": 252, "modelo": "ASUS TUF FA808UH-RS74", "descripcion": "18\" (1920X1200) 144HZ — AMD RYZEN 7 260 — 16GB RAM — 1TB SSD — NVIDIA RTX 5050 8GB — W11 — JAEGAR GRAY", "precio": 2172, "precio_str": "U$2,172"}, {"id": 253, "modelo": "MSI PULSE 15 B13VFK-2800US", "descripcion": "15.6\" FHD 144HZ — INTEL CORE I7-13700H — 16GB RAM — 1TB SSD — NVIDIA RTX 4060 8GB — W11 PRO — BLACK — TECLADO RETROILUMINADO", "precio": 2202, "precio_str": "U$2,202"}, {"id": 254, "modelo": "DELL ALIENWARE AURORA 16", "descripcion": "16\" (2560X1600) 120HZ — INTEL CORE 7 240H — 16GB RAM — 1TB SSD — NVIDIA RTX 5050 8GB — W11 — BLUE — TECLADO RETROILUMINADO", "precio": 2208, "precio_str": "U$2,208"}, {"id": 255, "modelo": "HP OMNIBOOK 7 16-AZ0595CL", "descripcion": "16\" 2K (2048X1280) OLED TOUCH 120HZ — INTEL CORE 9 270H — 32GB RAM — 1TB SSD — W11 — CÁMARA IR 5MP, WI-FI 7", "precio": 2220, "precio_str": "U$2,220"}, {"id": 256, "modelo": "LENOVO LOQ 15ARP10E", "descripcion": "15.6\" FHD 144HZ — AMD RYZEN 7 170 — 32GB RAM — 512GB SSD — NVIDIA RTX 4050 6GB — W11 — LUNA GRAY — TECLADO RETROILUMINADO", "precio": 2220, "precio_str": "U$2,220"}, {"id": 257, "modelo": "MSI CYBORG 17 B2RWFKG-074US", "descripcion": "17.3\" FHD 144HZ — INTEL CORE 7 240H — 16GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — TRANSLUCENT BLACK", "precio": 2232, "precio_str": "U$2,232"}, {"id": 258, "modelo": "MSI THIN 15 B7VE-214US", "descripcion": "15.6\" FHD 144HZ — AMD RYZEN 7 7735HS — 32GB RAM — 512GB SSD — NVIDIA RTX 4050 6GB — W11", "precio": 2232, "precio_str": "U$2,232"}, {"id": 259, "modelo": "LENOVO LOQ ESSENTIAL 15IRX11", "descripcion": "15.6\" FHD — INTEL CORE I7-13650HX — 16GB RAM — 512GB SSD — NVIDIA RTX 5060 8GB — W11 — ECLIPSE BLACK", "precio": 2238, "precio_str": "U$2,238"}, {"id": 260, "modelo": "HP OMEN HYPERX 15-GB0070", "descripcion": "15.3\" (1920X1200) 165HZ — AMD RYZEN 7 8745HX — 16GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — IRIDESCENT BLACK — TECLADO RETROILUMINADO", "precio": 2244, "precio_str": "U$2,244"}, {"id": 261, "modelo": "LENOVO LOQ 15IRX10", "descripcion": "15.6\" FHD (1920X1080) 144HZ IPS — INTEL CORE I7-13650HX — 16GB RAM — 1TB SSD — NVIDIA RTX 5050 8GB — W11 — LUNA GREY", "precio": 2256, "precio_str": "U$2,256"}, {"id": 262, "modelo": "ASUS TUF A16 FA607NUQ", "descripcion": "16\" WUXGA 144HZ IPS — AMD RYZEN 7 170 — 32GB RAM — 512GB SSD — NVIDIA RTX 4050 6GB — W11 — MECHA GRAY — TECLADO RETROILUMINADO RGB", "precio": 2280, "precio_str": "U$2,280"}, {"id": 263, "modelo": "DELL PRECISION 3581", "descripcion": "15.6\" FHD — INTEL CORE I7-13700H — 32GB RAM — 1TB SSD — NVIDIA RTX A1000 6GB — W11 PRO — TECLADO RETROILUMINADO", "precio": 2280, "precio_str": "U$2,280"}, {"id": 264, "modelo": "SAMSUNG GALAXY BOOK5 PRO", "descripcion": "14\" WQXGA+ (2880X1800) AMOLED TOUCH — INTEL CORE ULTRA 7 258V — 32GB RAM — 512GB SSD — W11 — GRAY — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 2280, "precio_str": "U$2,280"}, {"id": 265, "modelo": "HP VICTUS 15-FB3093", "descripcion": "15.6\" FHD 144HZ — AMD RYZEN 7 7445HS — 32GB RAM — 512GB SSD — NVIDIA RTX 4050 6GB — W11 — MICA SILVER", "precio": 2292, "precio_str": "U$2,292"}, {"id": 266, "modelo": "ASUS V16 V3607VM-DS79", "descripcion": "16\" FULL HD+ (1920X1200) 144HZ — INTEL CORE 7 240H — 16GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — BLACK — TECLADO RETROILUMINADO", "precio": 2340, "precio_str": "U$2,340"}, {"id": 267, "modelo": "DELL ALIENWARE AURORA 16", "descripcion": "16\" (2560X1600) 120HZ — INTEL CORE 7 240H — 32GB RAM — 512GB SSD — NVIDIA RTX 4050 6GB — W11 — BLUE — TECLADO RETROILUMINADO", "precio": 2340, "precio_str": "U$2,340"}, {"id": 268, "modelo": "HP OMNIBOOK 7 17-DC0097", "descripcion": "17.3\" FHD TOUCH — INTEL CORE ULTRA 7 258V — 32GB RAM — 2TB SSD — NVIDIA RTX 4050 6GB — W11 — SILVER — TECLADO RETROILUMINADO", "precio": 2340, "precio_str": "U$2,340"}, {"id": 269, "modelo": "HP OMNIBOOK X FLIP 16-AS0043DX 2-IN-1", "descripcion": "16\" (2880X1800) TOUCH — INTEL CORE ULTRA 9 288V — 32GB RAM — 2TB SSD — W11 — ECLIPSE GRAY — TECLADO RETROILUMINADO", "precio": 2340, "precio_str": "U$2,340"}, {"id": 270, "modelo": "LENOVO LOQ 15ARP10E", "descripcion": "15.6\" FHD 144HZ — AMD RYZEN 7 170 — 32GB RAM — 1TB SSD — NVIDIA RTX 4050 6GB — W11 — LUNA GRAY — TECLADO RETROILUMINADO", "precio": 2340, "precio_str": "U$2,340"}, {"id": 271, "modelo": "ACER NITRO V 15 ANV15-52-74SD", "descripcion": "15.6\" FHD 165HZ — INTEL CORE I7-13620H — 16GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — BLACK — TECLADO RETROILUMINADO", "precio": 2346, "precio_str": "U$2,346"}, {"id": 272, "modelo": "DELL ALIENWARE 15 LDA15265-5263", "descripcion": "15.3\" WUXGA — AMD RYZEN 5 220 — 32GB RAM — 512GB SSD — NVIDIA RTX 4050 6GB — W11 — NOVA BLACK", "precio": 2352, "precio_str": "U$2,352"}, {"id": 273, "modelo": "MSI CROSSHAIR 16", "descripcion": "16\" (2560X1600) 240HZ — INTEL CORE I9-14900HX — 16GB RAM — 512GB SSD — NVIDIA RTX 5060 8GB — W11 — BLACK — TECLADO RETROILUMINADO", "precio": 2352, "precio_str": "U$2,352"}, {"id": 274, "modelo": "MSI CYBORG 15", "descripcion": "15.6\" FHD 144HZ — INTEL CORE 7 240H — 16GB RAM — 1TB SSD — NVIDIA RTX 5070 8GB — W11 — TRANSLUCENT BLACK — TECLADO RETROILUMINADO", "precio": 2370, "precio_str": "U$2,370"}, {"id": 275, "modelo": "GIGABYTE GAMING A16", "descripcion": "16\" WUXGA 165HZ — INTEL CORE I7-13620H — 32GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — BLACK — TECLADO RETROILUMINADO", "precio": 2388, "precio_str": "U$2,388"}, {"id": 276, "modelo": "LENOVO LEGION 5 15AHP10", "descripcion": "15.3\" WUXGA (1920X1200) 165HZ IPS — AMD RYZEN 7 260 — 16GB RAM — 512GB SSD — NVIDIA RTX 5060 8GB — W11 — ECLIPSE BLACK — TECLADO RETROILUMINADO", "precio": 2388, "precio_str": "U$2,388"}, {"id": 277, "modelo": "ASUS TUF A16 FA607NUQ", "descripcion": "16\" WUXGA 144HZ IPS — AMD RYZEN 7 170 — 32GB RAM — 1TB SSD — NVIDIA RTX 4050 6GB — W11 — MECHA GRAY — TECLADO RETROILUMINADO RGB", "precio": 2400, "precio_str": "U$2,400"}, {"id": 278, "modelo": "SAMSUNG GALAXY BOOK5 PRO", "descripcion": "14\" WQXGA+ (2880X1800) AMOLED TOUCH — INTEL CORE ULTRA 7 258V — 32GB RAM — 1TB SSD — W11 — GRAY — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 2400, "precio_str": "U$2,400"}, {"id": 279, "modelo": "ACER NITRO V 16S AI ANV16S-61-R3Z0", "descripcion": "16\" WQXGA (2560X1600) 180HZ — AMD RYZEN AI 7 350 — 16GB RAM — 1TB SSD — NVIDIA RTX 5070 8GB — W11", "precio": 2412, "precio_str": "U$2,412"}, {"id": 280, "modelo": "MSI CYBORG A15 AI B2HWGKG-254US", "descripcion": "15.6\" 144HZ — AMD RYZEN 7 260 — 16GB RAM — 1TB SSD — NVIDIA RTX 5070 8GB — W11 — BLACK", "precio": 2412, "precio_str": "U$2,412"}, {"id": 281, "modelo": "LENOVO LOQ ESSENTIAL", "descripcion": "15.6\" FHD — INTEL CORE I7-13650HX — 16GB RAM — 1TB SSD — NVIDIA", "precio": 2418, "precio_str": "U$2,418"}, {"id": 282, "modelo": "DELL ALIENWARE AURORA 16", "descripcion": "16\" (2560X1600) 120HZ — INTEL CORE 7 240H — 32GB RAM — 1TB SSD — NVIDIA RTX 4050 6GB — W11 — BLUE — TECLADO RETROILUMINADO", "precio": 2460, "precio_str": "U$2,460"}, {"id": 283, "modelo": "DELL PRECISION 3581", "descripcion": "15.6\" FHD — INTEL CORE I9-13900H — 32GB RAM — 512GB SSD — NVIDIA RTX A2000 8GB — W11 PRO — TECLADO RETROILUMINADO", "precio": 2460, "precio_str": "U$2,460"}, {"id": 284, "modelo": "GIGABYTE GAMING A16", "descripcion": "16\" WUXGA (1920X1200) 165HZ — AMD RYZEN 7 170 — 32GB RAM — 512GB SSD — NVIDIA RTX 5050 8GB — W11 — BLACK STEEL — TECLADO RETROILUMINADO", "precio": 2472, "precio_str": "U$2,472"}, {"id": 285, "modelo": "GIGABYTE AERO X16", "descripcion": "16\" WQXGA (2560X1600) 165HZ — AMD RYZEN AI 7 350 — 32GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — SPACE GRAY — TECLADO RETROILUMINADO", "precio": 2490, "precio_str": "U$2,490"}, {"id": 286, "modelo": "ASUS V16 V3607VM-DS79", "descripcion": "16\" FULL HD+ (1920X1200) 144HZ — INTEL CORE 7 240H — 24GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — BLACK — TECLADO RETROILUMINADO", "precio": 2520, "precio_str": "U$2,520"}, {"id": 287, "modelo": "ACER NITRO V 16S AI ANV16S-41-R2AJ", "descripcion": "16\" WUXGA (1920X1200) 180HZ IPS — AMD RYZEN 7 260 — 32GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — BLACK — TECLADO RETROILUMINADO RGB", "precio": 2532, "precio_str": "U$2,532"}, {"id": 288, "modelo": "MSI CROSSHAIR 16", "descripcion": "16\" (2560X1600) 240HZ — INTEL CORE I9-14900HX — 16GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — BLACK — TECLADO RETROILUMINADO", "precio": 2532, "precio_str": "U$2,532"}, {"id": 289, "modelo": "LENOVO LEGION 5 15AHP10", "descripcion": "15.3\" WUXGA (1920X1200) 165HZ IPS — AMD RYZEN 7 260 — 16GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — ECLIPSE BLACK — TECLADO RETROILUMINADO", "precio": 2568, "precio_str": "U$2,568"}, {"id": 290, "modelo": "ASUS ROG STRIX", "descripcion": "16\" 2.5K (2560X1600) 240HZ — INTEL CORE I9-13980HX — 16GB RAM — 1TB SSD — NVIDIA RTX 4070 8GB — W11 — TECLADO RETROILUMINADO", "precio": 2580, "precio_str": "U$2,580"}, {"id": 291, "modelo": "DELL PRECISION 3581", "descripcion": "15.6\" FHD — INTEL CORE I9-13900H — 32GB RAM — 1TB SSD — NVIDIA RTX A2000 8GB — W11 PRO — TECLADO RETROILUMINADO", "precio": 2580, "precio_str": "U$2,580"}, {"id": 292, "modelo": "HP OMNIBOOK 7 17-DC0095", "descripcion": "17.3\" FHD TOUCH — INTEL CORE ULTRA 9 288V — 32GB RAM — 2TB SSD — NVIDIA RTX 4050 6GB — W11 — SILVER — TECLADO RETROILUMINADO", "precio": 2580, "precio_str": "U$2,580"}, {"id": 293, "modelo": "LENOVO LOQ ESSENTIAL 15IRX11", "descripcion": "15.6\" FHD — INTEL CORE I7-13650HX — 32GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — ECLIPSE BLACK", "precio": 2598, "precio_str": "U$2,598"}, {"id": 294, "modelo": "DELL ALIENWARE AURORA 16", "descripcion": "16\" (2560X1600) 120HZ — INTEL CORE 7 240H — 32GB RAM — 512GB SSD — NVIDIA RTX 5050 8GB — W11 — BLUE — TECLADO RETROILUMINADO", "precio": 2634, "precio_str": "U$2,634"}, {"id": 295, "modelo": "DELL ALIENWARE AURORA 16", "descripcion": "16\" (2560X1600) 120HZ — INTEL CORE 7 240H — 32GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — BLUE — TECLADO RETROILUMINADO", "precio": 2652, "precio_str": "U$2,652"}, {"id": 296, "modelo": "ASUS TUF A16 FA608PM-MB94", "descripcion": "16\" WUXGA (1920X1200) 165HZ IPS — AMD RYZEN 9 8940HX — 16GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — JAEGER GRAY — TECLADO RETROILUMINADO RGB", "precio": 2664, "precio_str": "U$2,664"}, {"id": 297, "modelo": "MSI CYBORG 15", "descripcion": "15.6\" FHD 144HZ — INTEL CORE 7 240H — 32GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — PLATINUM GRAY — TECLADO RETROILUMINADO", "precio": 2664, "precio_str": "U$2,664"}, {"id": 298, "modelo": "MSI VECTOR 16 HX AI A2XWHG-061", "descripcion": "16\" WUXGA (1920X1200) 144HZ — INTEL CORE ULTRA 7 255HX — 16GB RAM — 512GB SSD — NVIDIA RTX 5070 TI 12GB — W11 — COSMO GRAY — TECLADO RETROILUMINADO RGB", "precio": 2694, "precio_str": "U$2,694"}, {"id": 299, "modelo": "ASUS V16 V3607VM-DS79", "descripcion": "16\" FULL HD+ (1920X1200) 144HZ — INTEL CORE 7 240H — 32GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — BLACK — TECLADO RETROILUMINADO", "precio": 2700, "precio_str": "U$2,700"}, {"id": 300, "modelo": "HP OMEN TRANSCEND 14-FB1013", "descripcion": "14\" 3K (2880X1800) OLED — INTEL CORE ULTRA 7 255H — 32GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — TECLADO RETROILUMINADO RGB", "precio": 2700, "precio_str": "U$2,700"}, {"id": 301, "modelo": "LENOVO LEGION 5 15IRX10", "descripcion": "15.1\" 2.5K (2560X1600) OLED 165HZ — INTEL CORE I7-14700HX — 16GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — ECLIPSE BLACK — TECLADO RETROILUMINADO", "precio": 2700, "precio_str": "U$2,700"}, {"id": 302, "modelo": "ACER NITRO V 15 ANV15-52-74SD", "descripcion": "15.6\" FHD 165HZ — INTEL CORE I7-13620H — 32GB RAM — 512GB SSD — NVIDIA RTX 5060 8GB — W11 — BLACK — TECLADO RETROILUMINADO", "precio": 2706, "precio_str": "U$2,706"}, {"id": 303, "modelo": "ASUS TUF FA808UH-RS74", "descripcion": "18\" (1920X1200) 144HZ — AMD RYZEN 7 260 — 32GB RAM — 1TB SSD — NVIDIA RTX 5050 8GB — W11 — JAEGAR GRAY", "precio": 2712, "precio_str": "U$2,712"}, {"id": 304, "modelo": "MSI PULSE 15 B13VFK-2800US", "descripcion": "15.6\" FHD 144HZ — INTEL CORE I7-13700H — 32GB RAM — 1TB SSD — NVIDIA RTX 4060 8GB — W11 PRO — BLACK — TECLADO RETROILUMINADO", "precio": 2742, "precio_str": "U$2,742"}, {"id": 305, "modelo": "GIGABYTE GAMING A16 PRO", "descripcion": "16\" (2560X1600) 165HZ — INTEL CORE 7 240H — 32GB RAM — 1TB SSD — NVIDIA RTX 5070 TI 12GB — W11 — BLACK STEEL — TECLADO RETROILUMINADO", "precio": 2760, "precio_str": "U$2,760"}, {"id": 306, "modelo": "ASUS ROG STRIX", "descripcion": "16\" 2.5K (2560X1600) 240HZ — INTEL CORE I9-13980HX — 24GB RAM — 1TB SSD — NVIDIA RTX 4070 8GB — W11 — TECLADO RETROILUMINADO", "precio": 2772, "precio_str": "U$2,772"}, {"id": 307, "modelo": "ASUS TUF F16 FX608JMR", "descripcion": "16\" (1920X1200) 165HZ IPS — INTEL CORE I7-14650HX — 32GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — JAEGAR GRAY", "precio": 2772, "precio_str": "U$2,772"}, {"id": 308, "modelo": "MSI CYBORG 17 B2RWFKG-074US", "descripcion": "17.3\" FHD 144HZ — INTEL CORE 7 240H — 32GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — TRANSLUCENT BLACK", "precio": 2772, "precio_str": "U$2,772"}, {"id": 309, "modelo": "LENOVO LOQ 15IRX10", "descripcion": "15.6\" FHD (1920X1080) 144HZ IPS — INTEL CORE I7-13650HX — 32GB RAM — 1TB SSD — NVIDIA RTX 5050 8GB — W11 — LUNA GREY", "precio": 2820, "precio_str": "U$2,820"}, {"id": 310, "modelo": "HP OMEN 16-AP0053DX", "descripcion": "16\" FULL HD+ (1920X1200) 144HZ — AMD RYZEN 9 8940HX — 32GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — TECLADO RETROILUMINADO", "precio": 2832, "precio_str": "U$2,832"}, {"id": 311, "modelo": "ASUS TUF A16 FA608PM-MB94", "descripcion": "16\" WUXGA (1920X1200) 165HZ IPS — AMD RYZEN 9 8940HX — 32GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — JAEGER GRAY — TECLADO RETROILUMINADO RGB", "precio": 2886, "precio_str": "U$2,886"}, {"id": 312, "modelo": "LENOVO LEGION 5 15IRX10", "descripcion": "15.1\" 2.5K (2560X1600) OLED 165HZ — INTEL CORE I7-14700HX — 24GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — ECLIPSE BLACK — TECLADO RETROILUMINADO", "precio": 2892, "precio_str": "U$2,892"}, {"id": 313, "modelo": "MSI VECTOR 16 HX AI A2XWHG-061", "descripcion": "16\" WUXGA (1920X1200) 144HZ — INTEL CORE ULTRA 7 255HX — 16GB RAM — 1TB SSD — NVIDIA RTX 5070 TI 12GB — W11 — COSMO GRAY — TECLADO RETROILUMINADO RGB", "precio": 2898, "precio_str": "U$2,898"}, {"id": 314, "modelo": "MSI CROSSHAIR 16", "descripcion": "16\" (2560X1600) 240HZ — INTEL CORE I9-14900HX — 32GB RAM — 512GB SSD — NVIDIA RTX 5060 8GB — W11 — BLACK — TECLADO RETROILUMINADO", "precio": 2916, "precio_str": "U$2,916"}, {"id": 315, "modelo": "MSI CYBORG 15", "descripcion": "15.6\" FHD 144HZ — INTEL CORE 7 240H — 32GB RAM — 1TB SSD — NVIDIA RTX 5070 8GB — W11 — TRANSLUCENT BLACK — TECLADO RETROILUMINADO", "precio": 2934, "precio_str": "U$2,934"}, {"id": 316, "modelo": "ASUS ROG STRIX", "descripcion": "16\" 2.5K (2560X1600) 240HZ — INTEL CORE I9-13980HX — 32GB RAM —", "precio": 2952, "precio_str": "U$2,952"}, {"id": 317, "modelo": "LENOVO LEGION 5 15AHP10", "descripcion": "15.3\" WUXGA (1920X1200) 165HZ IPS — AMD RYZEN 7 260 — 32GB RAM — 512GB SSD — NVIDIA RTX 5060 8GB — W11 — ECLIPSE BLACK — TECLADO RETROILUMINADO", "precio": 2952, "precio_str": "U$2,952"}, {"id": 318, "modelo": "LENOVO LEGION 5 15IRX10", "descripcion": "15.1\" 2.5K (2560X1600) OLED 165HZ — INTEL CORE I9-14900HX — 16GB RAM — 1TB SSD — NVIDIA RTX 5070 8GB — W11 — ECLIPSE BLACK — TECLADO RETROILUMINADO", "precio": 2952, "precio_str": "U$2,952"}, {"id": 319, "modelo": "MSI CYBORG A15 AI B2HWGKG-254US", "descripcion": "15.6\" 144HZ — AMD RYZEN 7 260 — 32GB RAM — 1TB SSD — NVIDIA RTX 5070 8GB — W11 — BLACK", "precio": 2976, "precio_str": "U$2,976"}, {"id": 320, "modelo": "LENOVO LEGION 5 15IRX10", "descripcion": "15.1\" 2.5K (2560X1600) OLED 165HZ — INTEL CORE I7-14700HX — 32GB RAM — 1TB SSD — NVIDIA RTX 5060 8GB — W11 — ECLIPSE BLACK — TECLADO RETROILUMINADO", "precio": 3072, "precio_str": "U$3,072"}, {"id": 321, "modelo": "SAMSUNG GALAXY BOOK5 PRO 360 NP960QHA", "descripcion": "16\" TOUCH — INTEL CORE ULTRA 7 258V — 32GB RAM — 1TB SSD — W11 — GRAY", "precio": 3120, "precio_str": "U$3,120"}, {"id": 322, "modelo": "LENOVO LEGION 5 15IRX10", "descripcion": "15.1\" 2.5K (2560X1600) OLED 165HZ — INTEL CORE I9-14900HX — 24GB RAM — 1TB SSD — NVIDIA RTX 5070 8GB — W11 — ECLIPSE BLACK — TECLADO RETROILUMINADO", "precio": 3132, "precio_str": "U$3,132"}, {"id": 323, "modelo": "LENOVO PRO 5 16IPH11", "descripcion": "16\" 2.8K (2880X1800) OLED TOUCH 120HZ — INTEL CORE ULTRA 9 386H — 32GB RAM — 1TB SSD — NVIDIA RTX 5050 8GB — W11 — LUNA GRAY", "precio": 3192, "precio_str": "U$3,192"}, {"id": 324, "modelo": "LENOVO THINKPAD P16V GEN 3", "descripcion": "16\" 4K (3840X2400) OLED TOUCH — INTEL CORE ULTRA 9 285H — 32GB RAM — 512GB SSD — NVIDIA RTX PRO 2000 BLACKWELL 8GB — W11 PRO — BLACK — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 3192, "precio_str": "U$3,192"}, {"id": 325, "modelo": "MSI VECTOR 16 HX AI A2XWHG-061", "descripcion": "16\" WUXGA (1920X1200) 144HZ — INTEL CORE ULTRA 7 255HX — 32GB RAM — 512GB SSD — NVIDIA RTX 5070 TI 12GB — W11 — COSMO GRAY — TECLADO RETROILUMINADO RGB", "precio": 3258, "precio_str": "U$3,258"}, {"id": 326, "modelo": "LENOVO LEGION 5 15IRX10", "descripcion": "15.1\" 2.5K (2560X1600) OLED 165HZ — INTEL CORE I9-14900HX — 32GB RAM — 1TB SSD — NVIDIA RTX 5070 8GB — W11 — ECLIPSE BLACK — TECLADO RETROILUMINADO", "precio": 3312, "precio_str": "U$3,312"}, {"id": 327, "modelo": "LENOVO THINKPAD P16V GEN 3", "descripcion": "16\" 4K (3840X2400) OLED TOUCH — INTEL CORE ULTRA 9 285H — 32GB RAM — 1TB SSD — NVIDIA RTX PRO 2000 BLACKWELL 8GB — W11 PRO — BLACK — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 3312, "precio_str": "U$3,312"}, {"id": 328, "modelo": "HP OMEN HYPERX 15-GA0103", "descripcion": "15.3\" (2560X1600) 180HZ — INTEL CORE ULTRA 9 275HX — 32GB RAM — 1TB SSD — NVIDIA RTX 5070 8GB — W11 — IRIDESCENT BLACK — TECLADO RETROILUMINADO", "precio": 3444, "precio_str": "U$3,444"}, {"id": 329, "modelo": "DELL ALIENWARE 16 AURORA AC16250", "descripcion": "16\" (2560X1600) 120HZ — INTEL CORE 9 270H — 32GB RAM — 1TB SSD — NVIDIA RTX 5070 8GB — W11 — BLUE — TECLADO RETROILUMINADO", "precio": 3516, "precio_str": "U$3,516"}, {"id": 330, "modelo": "ASUS ROG STRIX G18 G814FP-WS96", "descripcion": "18\" (2560X1600) 240HZ — AMD RYZEN 9 9955HX — 32GB RAM — 1TB SSD — NVIDIA RTX 5070 8GB — W11 — ECLIPSE GRAY — TECLADO RETROILUMINADO", "precio": 3582, "precio_str": "U$3,582"}, {"id": 331, "modelo": "LENOVO LEGION 5 15IRX10", "descripcion": "15.1\" 2.5K (2560X1600) OLED 165HZ — INTEL CORE I9-14900HX — 64GB RAM — 1TB SSD — NVIDIA RTX 5070 8GB — W11 — ECLIPSE BLACK — TECLADO RETROILUMINADO", "precio": 3804, "precio_str": "U$3,804"}, {"id": 332, "modelo": "LENOVO THINKPAD P16V GEN 3", "descripcion": "16\" 4K (3840X2400) OLED TOUCH — INTEL CORE ULTRA 9 285H — 64GB RAM — 512GB SSD — NVIDIA RTX PRO 2000 BLACKWELL 8GB — W11 PRO — BLACK — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 3804, "precio_str": "U$3,804"}, {"id": 333, "modelo": "HP OMEN HYPERX 15-GA0103", "descripcion": "15.3\" (2560X1600) 180HZ — INTEL CORE ULTRA 9 275HX — 64GB RAM — 1TB SSD — NVIDIA RTX 5070 8GB — W11 — IRIDESCENT BLACK — TECLADO RETROILUMINADO", "precio": 3924, "precio_str": "U$3,924"}, {"id": 334, "modelo": "LENOVO THINKPAD P16V GEN 3", "descripcion": "16\" 4K (3840X2400) OLED TOUCH — INTEL CORE ULTRA 9 285H — 64GB RAM — 1TB SSD — NVIDIA RTX PRO 2000 BLACKWELL 8GB — W11 PRO — BLACK — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 3924, "precio_str": "U$3,924"}, {"id": 335, "modelo": "HP OMEN MAX 16-AK0098", "descripcion": "16\" 2.5K (2560X1600) 240HZ IPS — AMD RYZEN AI 9 HX 375 — 32GB RAM — 1TB SSD — NVIDIA RTX 5080 16GB — W11 — TECLADO RETROILUMINADO RGB", "precio": 4044, "precio_str": "U$4,044"}, {"id": 336, "modelo": "HP OMEN MAX 16-AH0043", "descripcion": "16\" (2560X1600) OLED 240HZ — INTEL CORE ULTRA 9 275HX — 32GB RAM — 2TB SSD — NVIDIA RTX 5080 16GB — W11 — SHADOW BLACK — TECLADO RETROILUMINADO", "precio": 4176, "precio_str": "U$4,176"}, {"id": 337, "modelo": "ACER PREDATOR HELIOS NEO 16 AI PHN16-73-95NT", "descripcion": "16\" OLED WQXGA (2560X1600) 240HZ — INTEL CORE ULTRA 9 275HX — 64GB RAM — 2TB SSD — NVIDIA RTX 5070 TI 12GB — W11 — TECLADO RETROILUMINADO RGB", "precio": 4416, "precio_str": "U$4,416"}, {"id": 338, "modelo": "LENOVO THINKPAD P16 GEN 2", "descripcion": "16\" 4K (3840X2400) OLED TOUCH — INTEL CORE I9-13950HX — 32GB RAM — 2TB SSD — NVIDIA RTX 5000 16GB — W11 PRO — STORM GREY — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 4536, "precio_str": "U$4,536"}, {"id": 339, "modelo": "HP OMEN MAX 16-AH0043", "descripcion": "16\" (2560X1600) OLED 240HZ — INTEL CORE ULTRA 9 275HX — 64GB RAM — 2TB SSD — NVIDIA RTX 5080 16GB — W11 — SHADOW BLACK — TECLADO RETROILUMINADO", "precio": 4656, "precio_str": "U$4,656"}, {"id": 340, "modelo": "HP OMEN MAX 16-AK0098", "descripcion": "16\" 2.5K (2560X1600) 240HZ IPS — AMD RYZEN AI 9 HX 375 — 64GB RAM — 1TB SSD — NVIDIA RTX 5080 16GB — W11 — TECLADO RETROILUMINADO RGB", "precio": 4656, "precio_str": "U$4,656"}, {"id": 341, "modelo": "LENOVO THINKPAD P16 GEN 2", "descripcion": "16\" 4K (3840X2400) OLED TOUCH — INTEL CORE I9-13950HX — 64GB RAM — 2TB SSD — NVIDIA RTX 5000 16GB — W11 PRO — STORM GREY — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 5136, "precio_str": "U$5,136"}, {"id": 342, "modelo": "LENOVO THINKPAD P16 GEN 3", "descripcion": "16\" (3200X2000) TOUCH 120HZ — INTEL CORE ULTRA 9 275HX — 64GB RAM — 2TB SSD — NVIDIA RTX PRO 5000 BLACKWELL 24GB — W11 PRO — BLACK — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 6876, "precio_str": "U$6,876"}, {"id": 343, "modelo": "LENOVO THINKPAD T16G GEN 3", "descripcion": "16\" (3200X2000) TANDEM OLED TOUCH 120HZ — INTEL CORE ULTRA 9 275HX — 64GB RAM — 2TB SSD — NVIDIA RTX 5090 24GB — W11 PRO — ECLIPSE BLACK — TECLADO RETROILUMINADO, LECTOR DE HUELLA", "precio": 6936, "precio_str": "U$6,936"}];
+    // =========================================================================
+    // 1. DATOS COMPLETOS EXTRAÍDOS Y LIMPIADOS DE AMBOS PDFS
+    // =========================================================================
 
-    const elBuscar = document.getElementById('buscar');
-    const elMarca = document.getElementById('marca');
-    const elPrecioMax = document.getElementById('precioMax');
-    const elOrden = document.getElementById('orden');
-    const elTabla = document.getElementById('tabla');
-    const elContador = document.getElementById('contador');
+    // Lista 1: Notebooks (343 modelos exactos de las 18 páginas del catálogo)
+    const RAW_NOTEBOOKS = [
+      // Página 1
+      ["DELL 15 DC15250", "15.6\" FHD 120HZ - INTEL CORE 3 100U - 8GB RAM - 256GB SSD - W11 - CARBON BLACK", 948],
+      ["DELL PRECISION 3560", "15.6\" FHD - INTEL CORE I5-1145G7 - 8GB RAM - 512GB SSD - W10 PRO - TECLADO RETROILUMINADO - RENEWED", 948],
+      ["LENOVO THINKPAD L14 GEN 2", "14\" FHD - INTEL CORE I5-10210U - 8GB RAM - 256GB SSD - W11 PRO - BLACK - TECLADO ESPAÑOL RETROILUMINADO - RENEWED", 948],
+      ["DELL 15 DC15250", "15.6\" FHD 120HZ - INTEL CORE 3 100U - 12GB RAM - 256GB SSD - W11 - CARBON BLACK", 1008],
+      ["DELL 15 DC15250", "15.6\" FHD 120HZ - INTEL CORE 3 100U - 8GB RAM - 512GB SSD - W11 - CARBON BLACK", 1008],
+      ["DELL LATITUDE 5430", "14\" FHD - INTEL CORE I5-1235U - 12GB RAM - 256GB SSD - W11 PRO", 1008],
+      ["DELL LATITUDE 5530", "15.6\" FHD - INTEL CORE I5-1235U - 12GB RAM - 256GB SSD - W11 PRO", 1008],
+      ["DELL PRECISION 3560", "15.6\" FHD - INTEL CORE I5-1145G7 - 12GB RAM - 512GB SSD - W10 PRO - TECLADO RETROILUMINADO - RENEWED", 1008],
+      ["LENOVO THINKPAD L14 GEN 2", "14\" FHD - INTEL CORE I5-10210U - 12GB RAM - 256GB SSD - W11 PRO - BLACK - TECLADO ESPAÑOL RETROILUMINADO - RENEWED", 1008],
+      ["LENOVO THINKPAD L14 GEN 2", "14\" FHD - INTEL CORE I5-1135G7 - 8GB RAM - 256GB SSD - W11 PRO - BLACK - TECLADO ESPAÑOL RETROILUMINADO - RENEWED", 1008],
+      ["LENOVO THINKPAD T14 GEN 1", "14\" FHD TOUCH - INTEL CORE I5-10310U - 12GB RAM - 256GB SSD - W11 - TECLADO RETROILUMINADO - RENEWED", 1008],
+      ["HP PAVILION 14", "14\" FHD IPS - INTEL CORE I5-1235U - 8GB RAM - 512GB SSD - W11 - TECLADO ESPAÑOL", 1032],
+      ["HP OMNIBOOK 3 14-HZ0088DX", "14\" 2K OLED - SNAPDRAGON X X1-26-100 - 8GB RAM - 256GB SSD - GLACIER SILVER - W11", 1044],
+      ["DELL 15 DC15250", "15.6\" FHD 120HZ - INTEL CORE 3 100U - 12GB RAM - 512GB SSD - W11 - CARBON BLACK", 1068],
+      ["DELL LATITUDE 5430", "14\" FHD - INTEL CORE I5-1235U - 16GB RAM - 256GB SSD - W11 PRO", 1068],
+      ["DELL LATITUDE 5530", "15.6\" FHD - INTEL CORE I5-1235U - 12GB RAM - 512GB SSD - W11 PRO", 1068],
+      ["DELL PRECISION 3560", "15.6\" FHD - INTEL CORE I5-1145G7 - 16GB RAM - 512GB SSD - W10 PRO - TECLADO RETROILUMINADO - RENEWED", 1068],
+      ["LENOVO IDEAPAD SLIM 3 15AMN8", "15.6\" FHD - AMD RYZEN 5 40 - 8GB RAM - 256GB SSD - W11 - ABYSS BLUE", 1068],
+      ["LENOVO THINKPAD L14 GEN 2", "14\" FHD - INTEL CORE I5-10210U - 12GB RAM - 512GB SSD - W11 PRO - BLACK - TECLADO ESPAÑOL RETROILUMINADO - RENEWED", 1068],
+      ["LENOVO THINKPAD L14 GEN 2", "14\" FHD - INTEL CORE I5-1135G7 - 12GB RAM - 256GB SSD - W11 PRO - BLACK - TECLADO ESPAÑOL RETROILUMINADO - RENEWED", 1068],
+      ["LENOVO THINKPAD T14 GEN 2", "14\" FHD TOUCH - INTEL CORE I5-1145G7 - 12GB RAM - 256GB SSD - W11 - TECLADO RETROILUMINADO - RENEWED", 1068],
 
-    function render() {
-      const q = elBuscar.value.trim().toLowerCase();
-      const marca = elMarca.value;
-      const max = parseFloat(elPrecioMax.value);
-      const orden = elOrden.value;
+      // Página 2
+      ["HP 15T-FD200", "15.6\" HD (1366X768) - INTEL CORE ULTRA 5 225U - 8GB RAM - 256GB SSD - W11", 1104],
+      ["HP OMNIBOOK 3 14-HZ0088DX", "14\" 2K OLED - SNAPDRAGON X X1-26-100 - 8GB RAM - 512GB SSD - W11 - GLACIER SILVER", 1104],
+      ["LENOVO IDEAPAD SLIM 3 15AMN8", "15.6\" FHD - AMD RYZEN 5 40 - 8GB RAM - 512GB SSD - W11 - ABYSS BLUE", 1104],
+      ["DELL 15 DC15250", "15.6\" FHD 120HZ - INTEL CORE 3 100U - 16GB RAM - 512GB SSD - W11 - CARBON BLACK", 1128],
+      ["DELL LATITUDE 5430", "14\" FHD - INTEL CORE I5-1235U - 16GB RAM - 512GB SSD - W11 PRO", 1128],
+      ["DELL LATITUDE 5530", "15.6\" FHD - INTEL CORE I5-1235U - 16GB RAM - 512GB SSD - W11 PRO", 1128],
+      ["DELL PRECISION 3560", "15.6\" FHD - INTEL CORE I5-1145G7 - 24GB RAM - 512GB SSD - W10 PRO - TECLADO RETROILUMINADO - RENEWED", 1128],
+      ["DELL PRECISION 3580", "15.6\" FHD - INTEL CORE I5-1340P - 16GB RAM - 256GB SSD - NVIDIA RTX A500 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1128],
+      ["LENOVO THINKPAD L14 GEN 2", "14\" FHD - INTEL CORE I5-10210U - 16GB RAM - 512GB SSD - W11 PRO - BLACK - TECLADO ESPAÑOL RETROILUMINADO - RENEWED", 1128],
+      ["LENOVO THINKPAD L14 GEN 2", "14\" FHD - INTEL CORE I5-1135G7 - 12GB RAM - 512GB SSD - W11 PRO - BLACK - TECLADO ESPAÑOL RETROILUMINADO - RENEWED", 1128],
+      ["LENOVO THINKPAD T14 GEN 1", "14\" FHD TOUCH - INTEL CORE I5-10310U - 16GB RAM - 512GB SSD - W11 - TECLADO RETROILUMINADO - RENEWED", 1128],
+      ["MICROSOFT SURFACE LAPTOP 4", "15\" (2256X1504) TOUCH - AMD RYZEN 7 PRO - 16GB RAM - 512GB SSD - W11 PRO - BLACK", 1128],
+      ["ASUS VIVOBOOK 15 F1504MA-SS51", "15.6\" FHD - INTEL CORE 5 320 - 8GB RAM - 256GB SSD - W11 - AZUL", 1134],
+      ["HP PAVILION 14", "14\" FHD IPS - INTEL CORE I5-1235U - 16GB RAM - 512GB SSD - W11 - TECLADO ESPAÑOL", 1152],
+      ["HP 15T-FD200", "15.6\" HD (1366X768) - INTEL CORE ULTRA 5 225U - 16GB RAM - 256GB SSD - W11", 1164],
+      ["HP 15T-FD200", "15.6\" HD (1366X768) - INTEL CORE ULTRA 5 225U - 8GB RAM - 512GB SSD - W11", 1164],
+      ["DELL LATITUDE 5430", "14\" FHD - INTEL CORE I5-1235U - 24GB RAM - 512GB SSD - W11 PRO", 1188],
+      ["DELL LATITUDE 5430", "14\" - INTEL CORE I7-1265U - 16GB RAM - 512GB SSD - W11 PRO", 1188],
+      ["DELL LATITUDE 5530", "15.6\" FHD - INTEL CORE I5-1235U - 24GB RAM - 512GB SSD - W11 PRO", 1188],
+      ["DELL PRECISION 3560", "15.6\" FHD - INTEL CORE I5-1145G7 - 32GB RAM - 512GB SSD - W10 PRO - TECLADO RETROILUMINADO - RENEWED", 1188],
+      ["LENOVO THINKPAD L14 GEN 2", "14\" FHD - INTEL CORE I5-10210U - 24GB RAM - 512GB SSD - W11 PRO - BLACK - TECLADO ESPAÑOL RETROILUMINADO - RENEWED", 1188],
+      ["LENOVO THINKPAD L14 GEN 2", "14\" FHD - INTEL CORE I5-1135G7 - 16GB RAM - 512GB SSD - W11 PRO - BLACK - TECLADO ESPAÑOL RETROILUMINADO - RENEWED", 1188],
 
-      let filtrados = productos.filter(p => {
-        if (marca && !p.modelo.toUpperCase().startsWith(marca)) return false;
-        if (!isNaN(max) && p.precio > max) return false;
-        if (q) {
-          const texto = `${p.modelo} ${p.descripcion}`.toLowerCase();
-          return q.split(/\s+/).every(palabra => texto.includes(palabra));
+      // Página 3
+      ["LENOVO THINKPAD T14 GEN 1", "14\" FHD TOUCH - INTEL CORE I5-10310U - 24GB RAM - 512GB SSD - W11 - TECLADO RETROILUMINADO - RENEWED", 1188],
+      ["LENOVO THINKPAD T14 GEN 2", "14\" FHD TOUCH - INTEL CORE I5-1145G7 - 16GB RAM - 512GB SSD - W11 - TECLADO RETROILUMINADO - RENEWED", 1188],
+      ["ASUS VIVOBOOK 15 F1504MA-SS51", "15.6\" FHD - INTEL CORE 5 320 - 16GB RAM - 256GB SSD - W11 - AZUL", 1194],
+      ["ASUS VIVOBOOK 15 F1504MA-SS51", "15.6\" FHD - INTEL CORE 5 320 - 8GB RAM - 512GB SSD - W11 - AZUL", 1194],
+      ["ACER ASPIRE GO 15 AG15-42P-R917", "15.6\" FHD - AMD RYZEN 7 7730U - 16GB RAM - 512GB SSD - W11 - SILVER", 1200],
+      ["DELL 15 DC15250-5434", "15.6\" FHD TOUCH - INTEL CORE I5-1334U - 8GB RAM - 512GB SSD - CARBON BLACK - W11", 1200],
+      ["HP PAVILION 14", "14\" FHD IPS - INTEL CORE I5-1235U - 8GB RAM - 1TB SSD - W11 - TECLADO ESPAÑOL", 1212],
+      ["HP 15T-FD200", "15.6\" HD (1366X768) - INTEL CORE ULTRA 5 225U - 16GB RAM - 512GB SSD - W11", 1224],
+      ["DELL LATITUDE 5320", "13\" FHD - INTEL CORE I7-1185G7 - 32GB RAM - 512GB SSD - W11 PRO", 1248],
+      ["DELL LATITUDE 5430", "14\" - INTEL CORE I7-1265U - 24GB RAM - 512GB SSD - W11 PRO", 1248],
+      ["DELL LATITUDE 7455", "14\" 2.5K (2560X1600) TOUCH - SNAPDRAGON X PLUS X1P-64-100 - 16GB RAM - 512GB SSD - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1248],
+      ["DELL PRECISION 3470", "14\" FHD - INTEL CORE I5-1250P - 16GB RAM - 512GB SSD - NVIDIA QUADRO T550 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1248],
+      ["DELL PRECISION 3580", "15.6\" FHD - INTEL CORE I5-1350P - 16GB RAM - 512GB SSD - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1248],
+      ["HP 15-FC0235", "15.6\" FHD (1920X1080) TOUCH - AMD RYZEN 7 7730U - 16GB RAM - 512GB SSD - W11 - NATURAL SILVER", 1248],
+      ["LENOVO THINKPAD L14 GEN 2", "14\" FHD - INTEL CORE I5-10210U - 32GB RAM - 512GB SSD - W11 PRO - BLACK - TECLADO ESPAÑOL RETROILUMINADO - RENEWED", 1248],
+      ["LENOVO THINKPAD L14 GEN 2", "14\" FHD - INTEL CORE I5-1135G7 - 24GB RAM - 512GB SSD - W11 PRO - BLACK - TECLADO ESPAÑOL RETROILUMINADO - RENEWED", 1248],
+      ["LENOVO THINKPAD T14 GEN 1", "14\" FHD TOUCH - INTEL CORE I5-10310U - 32GB RAM - 512GB SSD - W11 - TECLADO RETROILUMINADO - RENEWED", 1248],
+      ["LENOVO THINKPAD T14 GEN 2", "14\" FHD TOUCH - INTEL CORE I5-1145G7 - 24GB RAM - 512GB SSD - TECLADO RETROILUMINADO - RENEWED - W11", 1248],
+      ["LENOVO THINKPAD T14 GEN 2", "14\" FHD - INTEL CORE I7-1185G7 - 16GB RAM - 512GB SSD - W11 PRO - OUTLET", 1248],
+      ["LENOVO THINKPAD T14S GEN 3", "14\" FULL HD+ (1920X1200) - INTEL CORE I5-1245U - 16GB RAM - 512GB SSD - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1248],
+
+      // Página 4
+      ["MICROSOFT SURFACE LAPTOP 4", "15\" (2256X1504) TOUCH - AMD RYZEN 7 PRO - 16GB RAM - 1TB SSD - W11 PRO - BLACK", 1248],
+      ["ASUS VIVOBOOK 15 F1504MA-SS51", "15.6\" FHD - INTEL CORE 5 320 - 16GB RAM - 512GB SSD - W11 - AZUL", 1254],
+      ["DELL 15 DC15250-5434", "15.6\" FHD TOUCH - INTEL CORE I5-1334U - 16GB RAM - 512GB SSD - W11 - CARBON BLACK", 1260],
+      ["DELL LATITUDE 7420", "14\" FHD - INTEL CORE I7-1185G7 - 32GB RAM - 256GB SSD - W11 PRO - CARBON BLACK", 1260],
+      ["DELL LATITUDE 7430", "14\" FHD TOUCH - INTEL CORE I7-1265U - 16GB RAM - 256GB SSD - W11 PRO", 1260],
+      ["ASUS VIVOBOOK 15 M1502YA-BQ652W", "15.6\" FHD - AMD RYZEN 7 5825U - 16GB RAM - 512GB SSD - W11", 1272],
+      ["HP OMNIBOOK 3 17-DG0099", "17.3\" FHD - INTEL CORE ULTRA 5 225U - 8GB RAM - 512GB SSD - W11 - GLACIER SILVER", 1278],
+      ["HP OMNIBOOK 3 14-HZ0088DX", "14\" 2K OLED - SNAPDRAGON X X1-26-100 - 8GB RAM - 1TB SSD - W11 - GLACIER SILVER", 1284],
+      ["LENOVO IDEAPAD SLIM 3 15AMN8", "15.6\" FHD - AMD RYZEN 5 40 - 8GB RAM - 1TB SSD - W11 - ABYSS BLUE", 1284],
+      ["ASUS VIVOBOOK 15 M1502XA-BQ012", "15.6\" FHD - AMD RYZEN 7 7840HS - 8GB RAM - 512GB SSD", 1308],
+      ["ASUS VIVOBOOK X515EA", "15.6\" FHD - INTEL CORE I7-1165G7 - 16GB RAM - 512GB SSD - TECLADO ESPAÑOL", 1308],
+      ["ASUS VIVOBOOK", "16\" FHD+ (1920X1200) - INTEL CORE I7-1355U - 16GB RAM - 512GB SSD - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 1308],
+      ["DELL DC15255-A117", "15.6\" FHD TOUCH - AMD RYZEN 7 7730U - 16GB RAM - 512GB SSD - W11 - BLACK", 1308],
+      ["DELL LATITUDE 5430", "14\" - INTEL CORE I7-1265U - 32GB RAM - 512GB SSD - W11 PRO", 1308],
+      ["DELL PRECISION 3560", "15.6\" FHD - INTEL CORE I5-1145G7 - 32GB RAM - 1TB SSD - W10 PRO - TECLADO RETROILUMINADO - RENEWED", 1308],
+      ["DELL PRECISION 3571", "15\" FHD - INTEL CORE I5-12600H - 16GB RAM - 512GB SSD - NVIDIA RTX T600 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1308],
+      ["DELL PRECISION 3571", "15.6\" FHD TOUCH - INTEL CORE I5-12500H - 16GB RAM - 512GB SSD - NVIDIA RTX T600 4GB - W11 PRO - RENEWED", 1308],
+      ["LENOVO 5 16IRU9 2-IN-1", "16\" WUXGA TOUCH IPS - INTEL CORE 5 120U - 16GB RAM - 512GB SSD - W11 - LUNA GREY - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 1308],
+      ["LENOVO THINKPAD L14 GEN 2", "14\" FHD - INTEL CORE I5-1135G7 - 32GB RAM - 512GB SSD - W11 PRO - BLACK - TECLADO ESPAÑOL RETROILUMINADO - RENEWED", 1308],
+      ["LENOVO THINKPAD T14 GEN 2", "14\" FHD TOUCH - INTEL CORE I5-1145G7 - 40GB RAM - 512GB SSD - W11 - TECLADO RETROILUMINADO - RENEWED", 1308],
+
+      // Página 5
+      ["LENOVO THINKPAD T14 GEN 2", "14\" FHD - INTEL CORE I7-1185G7 - 24GB RAM - 512GB SSD - W11 PRO - OUTLET", 1308],
+      ["LENOVO V14 G4 IRU", "14\" FHD - INTEL CORE I7-13620H - 16GB RAM - 512GB SSD - W11", 1308],
+      ["DELL LATITUDE 5430", "14\" FHD - INTEL CORE I5-1235U - 32GB RAM - 512GB SSD - W11 PRO", 1320],
+      ["DELL LATITUDE 5530", "15.6\" FHD - INTEL CORE I5-1235U - 32GB RAM - 512GB SSD - W11 PRO", 1320],
+      ["DELL LATITUDE 7420", "14\" FHD - INTEL CORE I7-1185G7 - 32GB RAM - 512GB SSD - W11 PRO - CARBON BLACK", 1320],
+      ["DELL LATITUDE 7430 2-IN-1", "14\" FHD TOUCH - INTEL CORE I7-1265U - 16GB RAM - 256GB SSD - W11 PRO", 1320],
+      ["DELL LATITUDE 7430", "14\" FHD TOUCH - INTEL CORE I7-1265U - 16GB RAM - 512GB SSD - W11 PRO", 1320],
+      ["DELL 15 DC15250-7427", "15.6\" FHD TOUCH - INTEL CORE I7-1355U - 16GB RAM - 512GB SSD - W11 - CARBON BLACK", 1332],
+      ["HP OMNIBOOK 3 16-BY0205DX", "16\" - AMD RYZEN 5 40 - 16GB RAM - 256GB SSD - W11 - SILVER", 1332],
+      ["HP PAVILION 14", "14\" FHD IPS - INTEL CORE I5-1235U - 16GB RAM - 1TB SSD - W11 - TECLADO ESPAÑOL", 1332],
+      ["HP 15T-FD200", "15.6\" HD (1366X768) - INTEL CORE ULTRA 5 225U - 8GB RAM - 1TB SSD - W11", 1344],
+      ["ASUS VIVOBOOK 15 F1504VAP-NB71T", "15.6\" FHD TOUCH - INTEL CORE 7 150U - 8GB RAM - 512GB SSD - W11", 1356],
+      ["ASUS VIVOBOOK 15 M1502XA-BQ012", "15.6\" FHD - AMD RYZEN 7 7840HS - 16GB RAM - 512GB SSD", 1368],
+      ["ASUS VIVOBOOK X515EA", "15.6\" FHD - INTEL CORE I7-1165G7 - 24GB RAM - 512GB SSD - TECLADO ESPAÑOL", 1368],
+      ["ASUS VIVOBOOK", "16\" FHD+ (1920X1200) - INTEL CORE I7-1355U - 24GB RAM - 512GB SSD - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 1368],
+      ["DELL DC15255-A117", "15.6\" FHD TOUCH - AMD RYZEN 7 7730U - 24GB RAM - 512GB SSD - W11 - BLACK", 1368],
+      ["DELL PRECISION 3470", "14\" FHD TOUCH - INTEL CORE I7-1270P - 16GB RAM - 512GB SSD - TECLADO RETROILUMINADO - W11 PRO - RENEWED", 1368],
+      ["DELL PRECISION 3570", "15.6\" FHD - INTEL CORE I7-1255U - 16GB RAM - 512GB SSD - NVIDIA QUADRO T550 4GB - W11 PRO - TITAN GRAY - TECLADO RETROILUMINADO, LECTOR DE HUELLA - RENEWED", 1368],
+      ["DELL PRECISION 3571", "15\" FHD - INTEL CORE I7-12800H - 16GB RAM - 512GB SSD - NVIDIA RTX A1000 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1368],
+      ["HP 17-CN4071", "17.3\" FHD - INTEL CORE 7 150U - 16GB RAM - 512GB SSD - W11 - SILVER - TECLADO RETROILUMINADO", 1368],
+      ["LENOVO IDEAPAD SLIM 3 15AHP10", "15.3\" WUXGA TOUCH - AMD RYZEN 7 8840HS - 16GB RAM - 512GB SSD - W11 - LUNA GRAY", 1368],
+
+      // Página 6
+      ["LENOVO THINKPAD L14 GEN 2", "14\" FHD - INTEL CORE I5-10210U - 32GB RAM - 1TB SSD - W11 PRO - BLACK - TECLADO ESPAÑOL RETROILUMINADO - RENEWED", 1368],
+      ["LENOVO THINKPAD T14 GEN 1", "14\" FHD TOUCH - INTEL CORE I5-10310U - 32GB RAM - 1TB SSD - W11 - TECLADO RETROILUMINADO - RENEWED", 1368],
+      ["LENOVO THINKPAD T14 GEN 2", "14\" FHD - INTEL CORE I7-1185G7 - 16GB RAM - 1TB SSD - W11 PRO - RENEWED", 1368],
+      ["LENOVO THINKPAD T14 GEN 2", "14\" FHD - INTEL CORE I7-1185G7 - 32GB RAM - 512GB SSD - W11 PRO - OUTLET", 1368],
+      ["LENOVO V14 G4 IRU", "14\" FHD - INTEL CORE I7-13620H - 24GB RAM - 512GB SSD - W11", 1368],
+      ["SAMSUNG GALAXY BOOK3 NP750XFG", "15.6\" FHD - INTEL CORE I7-1355U - 16GB RAM - 512GB SSD - W11 - SILVER - TECLADO RETROILUMINADO", 1368],
+      ["ASUS VIVOBOOK 15 F1504MA-SS51", "15.6\" FHD - INTEL CORE 5 320 - 8GB RAM - 1TB SSD - W11 - AZUL", 1374],
+      ["ACER ASPIRE GO 15 AG15-42P-R917", "15.6\" FHD - AMD RYZEN 7 7730U - 16GB RAM - 1TB SSD - W11 - SILVER", 1380],
+      ["DELL 15 DC15250-5434", "15.6\" FHD TOUCH - INTEL CORE I5-1334U - 8GB RAM - 1TB SSD - W11 - CARBON BLACK", 1380],
+      ["DELL LATITUDE 7430 2-IN-1", "14\" FHD TOUCH - INTEL CORE I7-1265U - 16GB RAM - 512GB SSD - W11 PRO", 1380],
+      ["HP OMNIBOOK 3 16-BY0205DX", "16\" - AMD RYZEN 5 40 - 16GB RAM - 512GB SSD - W11 - SILVER", 1392],
+      ["HP 15T-FD200", "15.6\" HD (1366X768) - INTEL CORE ULTRA 5 225U - 16GB RAM - 1TB SSD - W11", 1404],
+      ["ASUS VIVOBOOK 15 F1504VAP-NB71T", "15.6\" FHD TOUCH - INTEL CORE 7 150U - 16GB RAM - 512GB SSD - W11", 1416],
+      ["DELL DC15255-A117", "15.6\" FHD TOUCH - AMD RYZEN 7 7730U - 16GB RAM - 1TB SSD - W11 - BLACK", 1428],
+      ["DELL LATITUDE 5430", "14\" - INTEL CORE I7-1265U - 32GB RAM - 1TB SSD - W11 PRO", 1428],
+      ["DELL PRECISION 3470", "14\" FHD - INTEL CORE I5-1250P - 24GB RAM - 512GB SSD - NVIDIA QUADRO T550 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1428],
+      ["DELL PRECISION 3571", "15\" FHD TOUCH - INTEL CORE I7-12800H - 16GB RAM - 512GB SSD - NVIDIA RTX T600 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1428],
+      ["DELL PRECISION 3571", "15\" FHD - INTEL CORE I9-12900H - 16GB RAM - 512GB SSD - NVIDIA RTX T600 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1428],
+      ["HP 15-FC0235", "15.6\" FHD (1920X1080) TOUCH - AMD RYZEN 7 7730U - 16GB RAM - 1TB SSD - W11 - NATURAL SILVER", 1428],
+      ["HP 17-CN4071", "17.3\" FHD - INTEL CORE 7 150U - 24GB RAM - 512GB SSD - W11 - SILVER - TECLADO RETROILUMINADO", 1428],
+      ["LENOVO THINKPAD L14 GEN 2", "14\" FHD - INTEL CORE I5-1135G7 - 32GB RAM - 1TB SSD - W11 PRO - BLACK - TECLADO ESPAÑOL RETROILUMINADO - RENEWED", 1428],
+
+      // Página 7
+      ["LENOVO THINKPAD T14 GEN 2", "14\" FHD TOUCH - INTEL CORE I5-1145G7 - 40GB RAM - 1TB SSD - W11 - TECLADO RETROILUMINADO - RENEWED", 1428],
+      ["LENOVO V14 G5 83HDA06JUS", "14\" FHD - INTEL CORE 7 240H - 16GB RAM - 1TB SSD - W11 - BUSINESS BLACK", 1428],
+      ["SAMSUNG GALAXY BOOK3 NP750XFG", "15.6\" FHD - INTEL CORE I7-1355U - 16GB RAM - 1TB SSD - W11 - SILVER - TECLADO RETROILUMINADO", 1428],
+      ["ASUS VIVOBOOK 15 F1504MA-SS51", "15.6\" FHD - INTEL CORE 5 320 - 16GB RAM - 1TB SSD - W11 - AZUL", 1434],
+      ["DELL 15 DC15250-5434", "15.6\" FHD TOUCH - INTEL CORE I5-1334U - 16GB RAM - 1TB SSD - W11 - CARBON BLACK", 1440],
+      ["DELL DC15250", "15.6\" FHD - INTEL CORE I7-1355U - 16GB RAM - 1TB SSD - W11 - BLACK", 1440],
+      ["DELL LATITUDE 5530", "15.6\" FHD - INTEL CORE I5-1235U - 32GB RAM - 1TB SSD - W11 PRO", 1440],
+      ["LENOVO IDEAPAD SLIM 3 15ARP10 83K700TUUS", "15.3\" FHD TOUCH - AMD RYZEN 7 170 - 16GB RAM - 512GB SSD - W11 - LUNA GREY", 1440],
+      ["ACER ASPIRE 16 AI A16-52MT-78LQ", "16\" WUXGA (1920X1200) TOUCH 120HZ - INTEL CORE ULTRA 7 256V - 16GB RAM - 512GB SSD - W11 - IRON", 1452],
+      ["ASUS VIVOBOOK 15 M1502YA-BQ652W", "15.6\" FHD - AMD RYZEN 7 5825U - 16GB RAM - 1TB SSD - W11", 1452],
+      ["HP OMNIBOOK 3 17-DG0099", "17.3\" FHD - INTEL CORE ULTRA 5 225U - 8GB RAM - 1TB SSD - W11 - GLACIER SILVER", 1458],
+      ["ASUS VIVOBOOK 15 M1502XA-BQ012", "15.6\" FHD - AMD RYZEN 7 7840HS - 8GB RAM - 1TB SSD", 1488],
+      ["ASUS VIVOBOOK", "15.6\" FHD - INTEL CORE I9-13900H - 16GB RAM - 1TB SSD - W11", 1488],
+      ["DELL PRECISION 3571", "15\" FHD - INTEL CORE I5-12600H - 24GB RAM - 512GB SSD - NVIDIA RTX T600 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1488],
+      ["HP 17-CN4071", "17.3\" FHD - INTEL CORE 7 150U - 16GB RAM - 1TB SSD - W11 - SILVER - TECLADO RETROILUMINADO", 1488],
+      ["HP 17-CN4071", "17.3\" FHD - INTEL CORE 7 150U - 32GB RAM - 512GB SSD - W11 - SILVER - TECLADO RETROILUMINADO", 1488],
+      ["LENOVO IDEAPAD SLIM 3 15IWC11 83RR0000US", "15.3\" WUXGA TOUCH - INTEL CORE 7 350 - 16GB RAM - 512GB SSD - W11 - COSMIC BLUE", 1488],
+      ["LENOVO THINKPAD T14 GEN 2", "14\" FHD - INTEL CORE I7-1185G7 - 40GB RAM - 512GB SSD - W11 PRO - RENEWED", 1488],
+      ["LENOVO THINKPAD X13 GEN 1", "13.3\" FULL HD+ - INTEL CORE I7-1270P - 32GB RAM - 512GB SSD - W11 PRO - RENEWED", 1488],
+      ["DELL LATITUDE 7420", "14\" FHD - INTEL CORE I7-1185G7 - 32GB RAM - 1TB SSD - W11 PRO - CARBON BLACK", 1500],
+      ["DELL LATITUDE 7430", "14\" FHD TOUCH - INTEL CORE I7-1265U - 32GB RAM - 512GB SSD - W11 PRO", 1500],
+
+      // Página 8
+      ["LENOVO IDEAPAD 5 2-IN-1 16AHP9", "16\" WUXGA (1920X1200) TOUCH - AMD RYZEN 7 8845HS - 16GB RAM - 512GB SSD - W11 - LUNA GREY", 1500],
+      ["LENOVO LOQ ESSENTIAL 15IAX9E", "15.6\" FHD IPS 144HZ - INTEL CORE I5-12450HX - 8GB RAM - 512GB SSD - NVIDIA RTX 3050 6GB", 1506],
+      ["DELL 15 DC15250-7427", "15.6\" FHD TOUCH - INTEL CORE I7-1355U - 16GB RAM - 1TB SSD - W11 - CARBON BLACK", 1512],
+      ["LENOVO YOGA 7 2-IN-1 16AGP11", "16\" (1920X1200) TOUCH - AMD RYZEN AI 5 430 - 16GB RAM - 512GB SSD - W11 - SEASHELL - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 1512],
+      ["ASUS VIVOBOOK 15 F1504VAP-NB71T", "15.6\" FHD TOUCH - INTEL CORE 7 150U - 8GB RAM - 1TB SSD - W11", 1536],
+      ["ASUS VIVOBOOK 15 M1502XA-BQ012", "15.6\" FHD - AMD RYZEN 7 7840HS - 16GB RAM - 1TB SSD", 1548],
+      ["ASUS VIVOBOOK", "15.6\" FHD - INTEL CORE I9-13900H - 24GB RAM - 1TB SSD - W11", 1548],
+      ["DELL DC15255-A117", "15.6\" FHD TOUCH - AMD RYZEN 7 7730U - 32GB RAM - 1TB SSD - W11 - BLACK", 1548],
+      ["DELL PRECISION 3470", "14\" FHD TOUCH - INTEL CORE I7-1270P - 24GB RAM - 512GB SSD - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1548],
+      ["DELL PRECISION 3570", "15.6\" FHD - INTEL CORE I7-1255U - 24GB RAM - 512GB SSD - NVIDIA QUADRO T550 4GB - W11 PRO - TITAN GRAY - TECLADO RETROILUMINADO, LECTOR DE HUELLA - RENEWED", 1548],
+      ["DELL PRECISION 3571", "15\" FHD - INTEL CORE I7-12800H - 24GB RAM - 512GB SSD - NVIDIA RTX A1000 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1548],
+      ["LENOVO IDEAPAD SLIM 3 15AHP10", "15.3\" WUXGA TOUCH - AMD RYZEN 7 8840HS - 24GB RAM - 512GB SSD - W11 - LUNA GRAY", 1548],
+      ["LENOVO THINKPAD T14 GEN 3", "14\" FULL HD+ - INTEL CORE I7-1265U - 32GB RAM - 512GB SSD - W11 PRO - RENEWED", 1548],
+      ["DELL LATITUDE 7430 2-IN-1", "14\" FHD TOUCH - INTEL CORE I7-1265U - 32GB RAM - 512GB SSD - W11 PRO", 1560],
+      ["HP OMNIBOOK X FLIP 16-AS0023DX 2-IN-1", "16\" WUXGA (1920X1200) TOUCH - INTEL CORE ULTRA 7 256V - 16GB RAM - 1TB SSD - W11 - ECLIPSE GRAY", 1560],
+      ["LENOVO LOQ ESSENTIAL 15IAX9E", "15.6\" FHD IPS 144HZ - INTEL CORE I5-12450HX - 16GB RAM - 512GB SSD - NVIDIA RTX 3050 6GB", 1566],
+      ["ASUS TUF FA506NCG-HN857W", "15.6\" 144HZ - AMD RYZEN 7 8845HS - 8GB RAM - 512GB SSD - NVIDIA RTX 3050 4GB - W11 - TECLADO ESPAÑOL", 1572],
+      ["HP OMNIBOOK 3 16-BY0205DX", "16\" - AMD RYZEN 5 40 - 16GB RAM - 1TB SSD - W11 - SILVER", 1572],
+      ["SAMSUNG GALAXY BOOK4 NP750XGK-LS2US", "15.6\" FHD - INTEL CORE 7 150U - 16GB RAM - 512GB SSD - W11 - SILVER", 1584],
+      ["ASUS VIVOBOOK 15 F1504VAP-NB71T", "15.6\" FHD TOUCH - INTEL CORE 7 150U - 16GB RAM - 1TB SSD - W11", 1596],
+
+      // Página 9
+      ["ASUS TUF FA506NCQ-HN013W", "15.6\" FHD 144HZ - AMD RYZEN 7 170 - 16GB RAM - 512GB SSD - NVIDIA RTX 3050 4GB - W11 - TECLADO ESPAÑOL RETROILUMINADO", 1608],
+      ["ASUS VIVOBOOK X515EA", "15.6\" FHD - INTEL CORE I7-1165G7 - 40GB RAM - 1TB SSD - TECLADO ESPAÑOL", 1608],
+      ["ASUS VIVOBOOK", "16\" FHD+ (1920X1200) - INTEL CORE I7-1355U - 40GB RAM - 1TB SSD - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 1608],
+      ["DELL PRECISION 3470", "14\" FHD - INTEL CORE I5-1250P - 32GB RAM - 512GB SSD - NVIDIA QUADRO T550 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1608],
+      ["DELL PRECISION 3571", "15\" FHD TOUCH - INTEL CORE I7-12800H - 24GB RAM - 512GB SSD - NVIDIA RTX T600 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1608],
+      ["DELL PRECISION 3571", "15\" FHD - INTEL CORE I9-12900H - 24GB RAM - 512GB SSD - NVIDIA RTX T600 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1608],
+      ["DELL PRECISION 3580", "15.6\" FHD - INTEL CORE I7-1370P - 16GB RAM - 512GB SSD - NVIDIA RTX A500 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1608],
+      ["HP 17-CN4071", "17.3\" FHD - INTEL CORE 7 150U - 32GB RAM - 1TB SSD - W11 - SILVER - TECLADO RETROILUMINADO", 1608],
+      ["LENOVO THINKPAD T14 GEN 2", "14\" FHD - INTEL CORE I7-1185G7 - 40GB RAM - 1TB SSD - W11 PRO - RENEWED", 1608],
+      ["LENOVO THINKPAD X13 GEN 1", "13.3\" FULL HD+ - INTEL CORE I7-1270P - 32GB RAM - 1TB SSD - W11 PRO - RENEWED", 1608],
+      ["LENOVO V14 G4 IRU", "14\" FHD - INTEL CORE I7-13620H - 40GB RAM - 1TB SSD - W11", 1608],
+      ["HP VICTUS 15-FA2013", "15.6\" FHD 144HZ - INTEL CORE I5-13420H - 16GB RAM - 512GB SSD - NVIDIA RTX 3050 6GB - W11 - MICA SILVER - TECLADO RETROILUMINADO", 1620],
+      ["LENOVO IDEAPAD SLIM 3 15ARP10 83K700TUUS", "15.3\" FHD TOUCH - AMD RYZEN 7 170 - 16GB RAM - 1TB SSD - W11 - LUNA GREY", 1620],
+      ["ASUS TUF FA506NCG-HN857W", "15.6\" 144HZ - AMD RYZEN 7 8845HS - 16GB RAM - 512GB SSD - NVIDIA RTX 3050 4GB - W11 - TECLADO ESPAÑOL", 1626],
+      ["ACER ASPIRE 16 AI A16-52MT-78LQ", "16\" WUXGA (1920X1200) TOUCH 120HZ - INTEL CORE ULTRA 7 256V - 16GB RAM - 1TB SSD - W11 - IRON", 1632],
+      ["ASUS VIVOBOOK", "15.6\" FHD - INTEL CORE I9-13900H - 40GB RAM - 1TB SSD - W11", 1668],
+      ["DELL DC15255-A117", "15.6\" FHD TOUCH - AMD RYZEN 7 7730U - 48GB RAM - 1TB SSD - W11 - BLACK", 1668],
+      ["DELL PRECISION 5560", "15.6\" UHD 4K (3840X2400) TOUCH - INTEL XEON W-11955M - 32GB RAM - 1TB SSD - NVIDIA RTX A2000 4GB - W11 - TECLADO RETROILUMINADO - RENEWED", 1668],
+      ["LENOVO IDEAPAD SLIM 3 15IWC11 83RR0000US", "15.3\" WUXGA TOUCH - INTEL CORE 7 350 - 16GB RAM - 1TB SSD - COSMIC BLUE - W11", 1668],
+
+      // Página 10
+      ["LENOVO THINKPAD T14 GEN 3", "14\" FULL HD+ - INTEL CORE I7-1265U - 32GB RAM - 1TB SSD - W11 PRO - RENEWED", 1668],
+      ["DELL LATITUDE 7430", "14\" FHD TOUCH - INTEL CORE I7-1265U - 32GB RAM - 1TB SSD - W11 PRO", 1680],
+      ["LENOVO IDEAPAD 5 2-IN-1 16AHP9", "16\" WUXGA (1920X1200) TOUCH - AMD RYZEN 7 8845HS - 16GB RAM - 1TB SSD - W11 - LUNA GREY", 1680],
+      ["LENOVO LOQ ESSENTIAL 15IAX9E", "15.6\" FHD IPS 144HZ - INTEL CORE I5-12450HX - 8GB RAM - 1TB SSD - NVIDIA RTX 3050 6GB", 1686],
+      ["ACER ASPIRE AI A14-52MT-94H5", "14\" WUXGA TOUCH - INTEL CORE ULTRA 9 288V - 32GB RAM - 1TB SSD - W11 - IRON GRAY", 1692],
+      ["LENOVO YOGA 7 2-IN-1 16AGP11", "16\" (1920X1200) TOUCH - AMD RYZEN AI 5 430 - 16GB RAM - 1TB SSD - W11 - SEASHELL - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 1692],
+      ["MSI THIN 15 B7VE-214US", "15.6\" FHD 144HZ - AMD RYZEN 7 7735HS - 16GB RAM - 512GB SSD - NVIDIA RTX 4050 6GB - W11", 1692],
+      ["DELL PRECISION 3470", "14\" FHD - INTEL CORE I5-1250P - 32GB RAM - 1TB SSD - NVIDIA QUADRO T550 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1728],
+      ["DELL PRECISION 3570", "15.6\" FHD - INTEL CORE I7-1255U - 32GB RAM - 512GB SSD - NVIDIA QUADRO T550 4GB - W11 PRO - TITAN GRAY - TECLADO RETROILUMINADO, LECTOR DE HUELLA - RENEWED", 1728],
+      ["DELL PRECISION 3571", "15\" FHD - INTEL CORE I7-12800H - 32GB RAM - 512GB SSD - NVIDIA RTX A1000 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1728],
+      ["HP 17-CN4071", "17.3\" FHD - INTEL CORE 7 150U - 48GB RAM - 1TB SSD - W11 - SILVER - TECLADO RETROILUMINADO", 1728],
+      ["DELL LATITUDE 7430 2-IN-1", "14\" FHD TOUCH - INTEL CORE I7-1265U - 32GB RAM - 1TB SSD - W11 PRO", 1740],
+      ["LENOVO LOQ ESSENTIAL 15IAX9E", "15.6\" FHD IPS 144HZ - INTEL CORE I5-12450HX - 16GB RAM - 1TB SSD - NVIDIA RTX 3050 6GB", 1746],
+      ["ASUS TUF FA506NCG-HN857W", "15.6\" 144HZ - AMD RYZEN 7 8845HS - 8GB RAM - 1TB SSD - NVIDIA RTX 3050 4GB - W11 - TECLADO ESPAÑOL", 1752],
+      ["HP VICTUS 15-FB3093", "15.6\" FHD 144HZ - AMD RYZEN 7 7445HS - 16GB RAM - 512GB SSD - NVIDIA RTX 4050 6GB - W11 - MICA SILVER", 1752],
+      ["SAMSUNG GALAXY BOOK4 NP750XGK-LS2US", "15.6\" FHD - INTEL CORE 7 150U - 16GB RAM - 1TB SSD - W11 - SILVER", 1752],
+      ["ASUS TUF FA506NCQ-HN013W", "15.6\" FHD 144HZ - AMD RYZEN 7 170 - 24GB RAM - 512GB SSD - NVIDIA RTX 3050 4GB - W11 - TECLADO ESPAÑOL RETROILUMINADO", 1800],
+      ["DELL DC15255-A117", "15.6\" FHD TOUCH - AMD RYZEN 7 7730U - 64GB RAM - 1TB SSD - W11 - BLACK", 1800],
+      ["DELL PRECISION 3571", "15\" FHD TOUCH - INTEL CORE I7-12800H - 32GB RAM - 512GB SSD - NVIDIA RTX T600 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1800],
+      ["DELL PRECISION 3571", "15\" FHD - INTEL CORE I9-12900H - 32GB RAM - 512GB SSD - NVIDIA RTX T600 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1800],
+
+      // Página 11
+      ["DELL PRECISION 3580", "15.6\" FHD - INTEL CORE I7-1370P - 24GB RAM - 512GB SSD - NVIDIA RTX A500 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1800],
+      ["DELL PRECISION 3581", "15.6\" FHD - INTEL CORE I7-13700H - 16GB RAM - 512GB SSD - NVIDIA RTX A1000 6GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1800],
+      ["HP OMNIBOOK 7 17-DC0373", "17.3\" FHD TOUCH - INTEL CORE ULTRA 7 258V - 32GB RAM - 1TB SSD - W11 - SILVER - TECLADO RETROILUMINADO", 1800],
+      ["HP VICTUS 15-FA2013", "15.6\" FHD 144HZ - INTEL CORE I5-13420H - 16GB RAM - 1TB SSD - NVIDIA RTX 3050 6GB - W11 - MICA SILVER - TECLADO RETROILUMINADO", 1800],
+      ["LENOVO THINKPAD T14 GEN 3", "14\" FULL HD+ - INTEL CORE I7-1265U - 48GB RAM - 1TB SSD - W11 PRO - RENEWED", 1800],
+      ["ASUS TUF FA506NCG-HN857W", "15.6\" 144HZ - AMD RYZEN 7 8845HS - 16GB RAM - 1TB SSD - NVIDIA RTX 3050 4GB - W11 - TECLADO ESPAÑOL", 1806],
+      ["LENOVO LOQ 15ARP10E", "15.6\" FHD 144HZ - AMD RYZEN 7 170 - 16GB RAM - 512GB SSD - NVIDIA RTX 4050 6GB - W11 - LUNA GRAY - TECLADO RETROILUMINADO", 1806],
+      ["DELL ALIENWARE 15 LDA15265-5263", "15.3\" WUXGA - AMD RYZEN 5 220 - 16GB RAM - 512GB SSD - NVIDIA RTX 4050 6GB - W11 - NOVA BLACK", 1812],
+      ["DELL PRECISION 3470", "14\" FHD TOUCH - INTEL CORE I7-1270P - 32GB RAM - 1TB SSD - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1860],
+      ["DELL PRECISION 3571", "15\" FHD - INTEL CORE I7-12800H - 32GB RAM - 1TB SSD - NVIDIA RTX A1000 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1860],
+      ["HP 17-CN4071", "17.3\" FHD - INTEL CORE 7 150U - 64GB RAM - 1TB SSD - W11 - SILVER - TECLADO RETROILUMINADO", 1860],
+      ["HP OMNIBOOK X FLIP 16-AR0033DX 2-IN-1", "16\" WUXGA (1920X1200) TOUCH - AMD RYZEN AI 7 350 - 24GB RAM - 1TB SSD - W11 - METEOR SILVER - CÁMARA IR 5MP", 1860],
+      ["MSI THIN 15 B7VE-214US", "15.6\" FHD 144HZ - AMD RYZEN 7 7735HS - 16GB RAM - 1TB SSD - NVIDIA RTX 4050 6GB - W11", 1872],
+      ["ACER ASPIRE GO 15 AG15-42P-R917", "15.6\" FHD - AMD RYZEN 7 7730U - 32GB RAM - 1TB SSD - W11 - SILVER", 1920],
+      ["ASUS TUF A16 FA607NUQ", "16\" WUXGA 144HZ IPS - AMD RYZEN 7 170 - 16GB RAM - 512GB SSD - NVIDIA RTX 4050 6GB - W11 - MECHA GRAY - TECLADO RETROILUMINADO RGB", 1920],
+      ["ASUS VIVOBOOK S5406SA-WH79", "14.5\" FULL HD+ OLED - INTEL CORE ULTRA 7 258V - 32GB RAM - 1TB SSD - W11 - NEUTRAL BLACK - TECLADO RETROILUMINADO", 1920],
+      ["DELL PRECISION 3571", "15\" FHD - INTEL CORE I9-12900H - 32GB RAM - 1TB SSD - NVIDIA RTX T600 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1920],
+      ["DELL PRECISION 3580", "15.6\" FHD - INTEL CORE I7-1370P - 24GB RAM - 1TB SSD - NVIDIA RTX A500 4GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1920],
+      ["LENOVO IDEAPAD SLIM 3 15AHP10", "15.3\" WUXGA TOUCH - AMD RYZEN 7 8840HS - 40GB RAM - 1TB SSD - W11 - LUNA GRAY", 1920],
+
+      // Página 12
+      ["LENOVO THINKPAD T14 GEN 3", "14\" FULL HD+ - INTEL CORE I7-1265U - 64GB RAM - 1TB SSD - W11 PRO - RENEWED", 1920],
+      ["GIGABYTE GAMING A16", "16\" WUXGA (1920X1200) 165HZ - AMD RYZEN 7 170 - 16GB RAM - 512GB SSD - NVIDIA RTX 5050 8GB - W11 - BLACK STEEL - TECLADO RETROILUMINADO", 1932],
+      ["HP VICTUS 15-FB3093", "15.6\" FHD 144HZ - AMD RYZEN 7 7445HS - 16GB RAM - 1TB SSD - NVIDIA RTX 4050 6GB - W11 - MICA SILVER", 1932],
+      ["ASUS TUF FA506NCQ-HN013W", "15.6\" FHD 144HZ - AMD RYZEN 7 170 - 32GB RAM - 512GB SSD - NVIDIA RTX 3050 4GB - W11 - TECLADO ESPAÑOL RETROILUMINADO", 1980],
+      ["DELL ALIENWARE AURORA 16", "16\" (2560X1600) 120HZ - INTEL CORE 7 240H - 16GB RAM - 512GB SSD - NVIDIA RTX 4050 6GB - W11 - BLUE - TECLADO RETROILUMINADO", 1980],
+      ["DELL PRECISION 3581", "15.6\" FHD - INTEL CORE I7-13700H - 24GB RAM - 512GB SSD - NVIDIA RTX A1000 6GB - W11 PRO - TECLADO RETROILUMINADO - RENEWED", 1980],
+      ["HP OMNIBOOK 5 16-CD0075", "16\" (1920X1200) TOUCH - INTEL CORE ULTRA 7 355 - 32GB RAM - 1TB SSD - W11 - TECLADO RETROILUMINADO", 1980],
+      ["LENOVO LOQ 15ARP10E", "15.6\" FHD 144HZ - AMD RYZEN 7 170 - 16GB RAM - 1TB SSD - NVIDIA RTX 4050 6GB - W11 - LUNA GRAY - TECLADO RETROILUMINADO", 1986],
+      ["DELL ALIENWARE 15 LDA15265-5263", "15.3\" WUXGA - AMD RYZEN 5 220 - 16GB RAM - 1TB SSD - NVIDIA RTX 4050 6GB - W11 - NOVA BLACK", 1992],
+      ["LENOVO LOQ 15ARP10E", "15.6\" FHD 144HZ - AMD RYZEN 7 170 - 24GB RAM - 512GB SSD - NVIDIA RTX 4050 6GB - W11 - LUNA GRAY - TECLADO RETROILUMINADO", 2040],
+      ["LENOVO THINKPAD T14S GEN 7", "14.1\" FULL HD+ (1920X1200) TOUCH - INTEL CORE ULTRA 7 365 - 32GB RAM - 512GB SSD - W11 - TECLADO ESPAÑOL RETROILUMINADO", 2040],
+      ["DELL ALIENWARE AURORA 16", "16\" (2560X1600) 120HZ - INTEL CORE 7 240H - 16GB RAM - 512GB SSD - NVIDIA RTX 5050 8GB - W11 - BLUE - TECLADO RETROILUMINADO", 2094],
+      ["ASUS TUF A16 FA607NUQ", "16\" WUXGA 144HZ IPS - AMD RYZEN 7 170 - 24GB RAM - 512GB SSD - NVIDIA RTX 4050 6GB - W11 - MECHA GRAY - TECLADO RETROILUMINADO RGB", 2100],
+      ["ASUS TUF FA506NCQ-HN013W", "15.6\" FHD 144HZ - AMD RYZEN 7 170 - 32GB RAM - 1TB SSD - NVIDIA RTX 3050 4GB - W11 - TECLADO ESPAÑOL RETROILUMINADO", 2100],
+      ["DELL ALIENWARE AURORA 16", "16\" (2560X1600) 120HZ - INTEL CORE 7 240H - 16GB RAM - 1TB SSD - NVIDIA RTX 4050 6GB - W11 - BLUE - TECLADO RETROILUMINADO", 2100],
+      ["DELL PRECISION 3580", "15.6\" FHD - INTEL CORE I7-1370P - 32GB RAM - 1TB SSD - NVIDIA RTX A500 4GB - W11 PRO - TECLADO RETROILUMINADO", 2100],
+      ["LENOVO LOQ ESSENTIAL 15IAX9E", "15.6\" FHD IPS 144HZ - INTEL CORE I5-12450HX - 32GB RAM - 512GB SSD - NVIDIA RTX 3050 6GB", 2106],
+      ["GIGABYTE GAMING A16", "16\" WUXGA (1920X1200) 165HZ - AMD RYZEN 7 170 - 16GB RAM - 1TB SSD - NVIDIA RTX 5050 8GB - W11 - BLACK STEEL - TECLADO RETROILUMINADO", 2112],
+      ["MSI CYBORG 15", "15.6\" FHD 144HZ - INTEL CORE 7 240H - 16GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - PLATINUM GRAY - TECLADO RETROILUMINADO", 2124],
+
+      // Página 13
+      ["GIGABYTE GAMING A16", "16\" WUXGA 165HZ - INTEL CORE I7-13620H - 16GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - BLACK - TECLADO RETROILUMINADO", 2130],
+      ["DELL ALIENWARE AURORA 16", "16\" (2560X1600) 120HZ - INTEL CORE 7 240H - 24GB RAM - 512GB SSD - NVIDIA RTX 4050 6GB - W11 - BLUE - TECLADO RETROILUMINADO", 2160],
+      ["DELL PRECISION 3581", "15.6\" FHD - INTEL CORE I7-13700H - 32GB RAM - 512GB SSD - NVIDIA RTX A1000 6GB - W11 PRO - TECLADO RETROILUMINADO", 2160],
+      ["HP OMNIBOOK 5 16-AF1095", "16\" (1920X1200) TOUCH - INTEL CORE ULTRA 9 285H - 32GB RAM - 1TB SSD - W11 - GLACIER SILVER - TECLADO RETROILUMINADO", 2160],
+      ["HP OMNIBOOK X 17-DD0043", "17.3\" FHD TOUCH - INTEL CORE ULTRA 9 288V - 32GB RAM - 2TB SSD - W11 - GLACIER SILVER - TECLADO RETROILUMINADO", 2160],
+      ["HP VICTUS 15-FA2013", "15.6\" FHD 144HZ - INTEL CORE I5-13420H - 32GB RAM - 512GB SSD - NVIDIA RTX 3050 6GB - W11 - MICA SILVER - TECLADO RETROILUMINADO", 2160],
+      ["ACER NITRO V 15 ANV15-52-74SD", "15.6\" FHD 165HZ - INTEL CORE I7-13620H - 16GB RAM - 512GB SSD - NVIDIA RTX 5060 8GB - W11 - BLACK - TECLADO RETROILUMINADO", 2166],
+      ["ASUS TUF FA506NCG-HN857W", "15.6\" 144HZ - AMD RYZEN 7 8845HS - 32GB RAM - 512GB SSD - NVIDIA RTX 3050 4GB - W11 - TECLADO ESPAÑOL", 2166],
+      ["ASUS TUF FA808UH-RS74", "18\" (1920X1200) 144HZ - AMD RYZEN 7 260 - 16GB RAM - 1TB SSD - NVIDIA RTX 5050 8GB - W11 - JAEGAR GRAY", 2172],
+      ["MSI PULSE 15 B13VFK-2800US", "15.6\" FHD 144HZ - INTEL CORE I7-13700H - 16GB RAM - 1TB SSD - NVIDIA RTX 4060 8GB - W11 PRO - BLACK - TECLADO RETROILUMINADO", 2202],
+      ["DELL ALIENWARE AURORA 16", "16\" (2560X1600) 120HZ - INTEL CORE 7 240H - 16GB RAM - 1TB SSD - NVIDIA RTX 5050 8GB - W11 - BLUE - TECLADO RETROILUMINADO", 2208],
+      ["HP OMNIBOOK 7 16-AZ0595CL", "16\" 2K (2048X1280) OLED TOUCH 120HZ - INTEL CORE 9 270H - 32GB RAM - 1TB SSD - W11 - CÁMARA IR 5MP, WI-FI 7", 2220],
+      ["LENOVO LOQ 15ARP10E", "15.6\" FHD 144HZ - AMD RYZEN 7 170 - 32GB RAM - 512GB SSD - NVIDIA RTX 4050 6GB - W11 - LUNA GRAY - TECLADO RETROILUMINADO", 2220],
+      ["MSI CYBORG 17 B2RWFKG-074US", "17.3\" FHD 144HZ - INTEL CORE 7 240H - 16GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - TRANSLUCENT BLACK", 2232],
+      ["MSI THIN 15 B7VE-214US", "15.6\" FHD 144HZ - AMD RYZEN 7 7735HS - 32GB RAM - 512GB SSD - NVIDIA RTX 4050 6GB - W11", 2232],
+      ["LENOVO LOQ ESSENTIAL 15IRX11", "15.6\" FHD - INTEL CORE I7-13650HX - 16GB RAM - 512GB SSD - NVIDIA RTX 5060 8GB - W11 - ECLIPSE BLACK", 2238],
+      ["HP OMEN HYPERX 15-GB0070", "15.3\" (1920X1200) 165HZ - AMD RYZEN 7 8745HX - 16GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - IRIDESCENT BLACK - TECLADO RETROILUMINADO", 2244],
+      ["LENOVO LOQ 15IRX10", "15.6\" FHD (1920X1080) 144HZ IPS - INTEL CORE I7-13650HX - 16GB RAM - 1TB SSD - NVIDIA RTX 5050 8GB - W11 - LUNA GREY", 2256],
+      ["ASUS TUF A16 FA607NUQ", "16\" WUXGA 144HZ IPS - AMD RYZEN 7 170 - 32GB RAM - 512GB SSD - NVIDIA RTX 4050 6GB - W11 - MECHA GRAY - TECLADO RETROILUMINADO RGB", 2280],
+
+      // Página 14
+      ["DELL PRECISION 3581", "15.6\" FHD - INTEL CORE I7-13700H - 32GB RAM - 1TB SSD - NVIDIA RTX A1000 6GB - W11 PRO - TECLADO RETROILUMINADO", 2280],
+      ["SAMSUNG GALAXY BOOK5 PRO", "14\" WQXGA+ (2880X1800) AMOLED TOUCH - INTEL CORE ULTRA 7 258V - 32GB RAM - 512GB SSD - W11 - GRAY - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 2280],
+      ["HP VICTUS 15-FB3093", "15.6\" FHD 144HZ - AMD RYZEN 7 7445HS - 32GB RAM - 512GB SSD - NVIDIA RTX 4050 6GB - W11 - MICA SILVER", 2292],
+      ["ASUS V16 V3607VM-DS79", "16\" FULL HD+ (1920X1200) 144HZ - INTEL CORE 7 240H - 16GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - BLACK - TECLADO RETROILUMINADO", 2340],
+      ["DELL ALIENWARE AURORA 16", "16\" (2560X1600) 120HZ - INTEL CORE 7 240H - 32GB RAM - 512GB SSD - NVIDIA RTX 4050 6GB - W11 - BLUE - TECLADO RETROILUMINADO", 2340],
+      ["HP OMNIBOOK 7 17-DC0097", "17.3\" FHD TOUCH - INTEL CORE ULTRA 7 258V - 32GB RAM - 2TB SSD - NVIDIA RTX 4050 6GB - W11 - SILVER - TECLADO RETROILUMINADO", 2340],
+      ["HP OMNIBOOK X FLIP 16-AS0043DX 2-IN-1", "16\" (2880X1800) TOUCH - INTEL CORE ULTRA 9 288V - 32GB RAM - 2TB SSD - W11 - ECLIPSE GRAY - TECLADO RETROILUMINADO", 2340],
+      ["LENOVO LOQ 15ARP10E", "15.6\" FHD 144HZ - AMD RYZEN 7 170 - 32GB RAM - 1TB SSD - NVIDIA RTX 4050 6GB - W11 - LUNA GRAY - TECLADO RETROILUMINADO", 2340],
+      ["ACER NITRO V 15 ANV15-52-74SD", "15.6\" FHD 165HZ - INTEL CORE I7-13620H - 16GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - BLACK - TECLADO RETROILUMINADO", 2346],
+      ["DELL ALIENWARE 15 LDA15265-5263", "15.3\" WUXGA - AMD RYZEN 5 220 - 32GB RAM - 512GB SSD - NVIDIA RTX 4050 6GB - W11 - NOVA BLACK", 2352],
+      ["MSI CROSSHAIR 16", "16\" (2560X1600) 240HZ - INTEL CORE I9-14900HX - 16GB RAM - 512GB SSD - NVIDIA RTX 5060 8GB - W11 - BLACK - TECLADO RETROILUMINADO", 2352],
+      ["MSI CYBORG 15", "15.6\" FHD 144HZ - INTEL CORE 7 240H - 16GB RAM - 1TB SSD - NVIDIA RTX 5070 8GB - W11 - TRANSLUCENT BLACK - TECLADO RETROILUMINADO", 2370],
+      ["GIGABYTE GAMING A16", "16\" WUXGA 165HZ - INTEL CORE I7-13620H - 32GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - BLACK - TECLADO RETROILUMINADO", 2388],
+      ["LENOVO LEGION 5 15AHP10", "15.3\" WUXGA (1920X1200) 165HZ IPS - AMD RYZEN 7 260 - 16GB RAM - 512GB SSD - NVIDIA RTX 5060 8GB - W11 - ECLIPSE BLACK - TECLADO RETROILUMINADO", 2388],
+      ["ASUS TUF A16 FA607NUQ", "16\" WUXGA 144HZ IPS - AMD RYZEN 7 170 - 32GB RAM - 1TB SSD - NVIDIA RTX 4050 6GB - W11 - MECHA GRAY - TECLADO RETROILUMINADO RGB", 2400],
+      ["SAMSUNG GALAXY BOOK5 PRO", "14\" WQXGA+ (2880X1800) AMOLED TOUCH - INTEL CORE ULTRA 7 258V - 32GB RAM - 1TB SSD - W11 - GRAY - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 2400],
+      ["ACER NITRO V 16S AI ANV16S-61-R3Z0", "16\" WQXGA (2560X1600) 180HZ - AMD RYZEN AI 7 350 - 16GB RAM - 1TB SSD - NVIDIA RTX 5070 8GB - W11", 2412],
+      ["MSI CYBORG A15 AI B2HWGKG-254US", "15.6\" 144HZ - AMD RYZEN 7 260 - 16GB RAM - 1TB SSD - NVIDIA RTX 5070 8GB - W11 - BLACK", 2412],
+      ["LENOVO LOQ ESSENTIAL 15IRX11", "15.6\" FHD - INTEL CORE I7-13650HX - 16GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - ECLIPSE BLACK", 2418],
+
+      // Página 15
+      ["DELL ALIENWARE AURORA 16", "16\" (2560X1600) 120HZ - INTEL CORE 7 240H - 32GB RAM - 1TB SSD - NVIDIA RTX 4050 6GB - W11 - BLUE - TECLADO RETROILUMINADO", 2460],
+      ["DELL PRECISION 3581", "15.6\" FHD - INTEL CORE I9-13900H - 32GB RAM - 512GB SSD - NVIDIA RTX A2000 8GB - W11 PRO - TECLADO RETROILUMINADO", 2460],
+      ["GIGABYTE GAMING A16", "16\" WUXGA (1920X1200) 165HZ - AMD RYZEN 7 170 - 32GB RAM - 512GB SSD - NVIDIA RTX 5050 8GB - W11 - BLACK STEEL - TECLADO RETROILUMINADO", 2472],
+      ["GIGABYTE AERO X16", "16\" WQXGA (2560X1600) 165HZ - AMD RYZEN AI 7 350 - 32GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - SPACE GRAY - TECLADO RETROILUMINADO", 2490],
+      ["ASUS V16 V3607VM-DS79", "16\" FULL HD+ (1920X1200) 144HZ - INTEL CORE 7 240H - 24GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - BLACK - TECLADO RETROILUMINADO", 2520],
+      ["ACER NITRO V 16S AI ANV16S-41-R2AJ", "16\" WUXGA (1920X1200) 180HZ IPS - AMD RYZEN 7 260 - 32GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - BLACK - TECLADO RETROILUMINADO RGB", 2532],
+      ["MSI CROSSHAIR 16", "16\" (2560X1600) 240HZ - INTEL CORE I9-14900HX - 16GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - BLACK - TECLADO RETROILUMINADO", 2532],
+      ["LENOVO LEGION 5 15AHP10", "15.3\" WUXGA (1920X1200) 165HZ IPS - AMD RYZEN 7 260 - 16GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - ECLIPSE BLACK - TECLADO RETROILUMINADO", 2568],
+      ["ASUS ROG STRIX", "16\" 2.5K (2560X1600) 240HZ - INTEL CORE I9-13980HX - 16GB RAM - 1TB SSD - NVIDIA RTX 4070 8GB - W11 - TECLADO RETROILUMINADO", 2580],
+      ["DELL PRECISION 3581", "15.6\" FHD - INTEL CORE I9-13900H - 32GB RAM - 1TB SSD - NVIDIA RTX A2000 8GB - W11 PRO - TECLADO RETROILUMINADO", 2580],
+      ["HP OMNIBOOK 7 17-DC0095", "17.3\" FHD TOUCH - INTEL CORE ULTRA 9 288V - 32GB RAM - 2TB SSD - NVIDIA RTX 4050 6GB - W11 - SILVER - TECLADO RETROILUMINADO", 2580],
+      ["LENOVO LOQ ESSENTIAL 15IRX11", "15.6\" FHD - INTEL CORE I7-13650HX - 32GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - ECLIPSE BLACK", 2598],
+      ["DELL ALIENWARE AURORA 16", "16\" (2560X1600) 120HZ - INTEL CORE 7 240H - 32GB RAM - 512GB SSD - NVIDIA RTX 5050 8GB - W11 - BLUE - TECLADO RETROILUMINADO", 2634],
+      ["DELL ALIENWARE AURORA 16", "16\" (2560X1600) 120HZ - INTEL CORE 7 240H - 32GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - BLUE - TECLADO RETROILUMINADO", 2652],
+      ["ASUS TUF A16 FA608PM-MB94", "16\" WUXGA (1920X1200) 165HZ IPS - AMD RYZEN 9 8940HX - 16GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - JAEGER GRAY - TECLADO RETROILUMINADO RGB", 2664],
+      ["MSI CYBORG 15", "15.6\" FHD 144HZ - INTEL CORE 7 240H - 32GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - PLATINUM GRAY - TECLADO RETROILUMINADO", 2664],
+      ["MSI VECTOR 16 HX AI A2XWHG-061", "16\" WUXGA (1920X1200) 144HZ - INTEL CORE ULTRA 7 255HX - 16GB RAM - 512GB SSD - NVIDIA RTX 5070 TI 12GB - W11 - COSMO GRAY - TECLADO RETROILUMINADO RGB", 2694],
+
+      // Página 16
+      ["ASUS V16 V3607VM-DS79", "16\" FULL HD+ (1920X1200) 144HZ - INTEL CORE 7 240H - 32GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - BLACK - TECLADO RETROILUMINADO", 2700],
+      ["HP OMEN TRANSCEND 14-FB1013", "14\" 3K (2880X1800) OLED - INTEL CORE ULTRA 7 255H - 32GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - TECLADO RETROILUMINADO RGB", 2700],
+      ["LENOVO LEGION 5 15IRX10", "15.1\" 2.5K (2560X1600) OLED 165HZ - INTEL CORE I7-14700HX - 16GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - ECLIPSE BLACK - TECLADO RETROILUMINADO", 2700],
+      ["ACER NITRO V 15 ANV15-52-74SD", "15.6\" FHD 165HZ - INTEL CORE I7-13620H - 32GB RAM - 512GB SSD - NVIDIA RTX 5060 8GB - W11 - BLACK - TECLADO RETROILUMINADO", 2706],
+      ["ASUS TUF FA808UH-RS74", "18\" (1920X1200) 144HZ - AMD RYZEN 7 260 - 32GB RAM - 1TB SSD - NVIDIA RTX 5050 8GB - W11 - JAEGAR GRAY", 2712],
+      ["MSI PULSE 15 B13VFK-2800US", "15.6\" FHD 144HZ - INTEL CORE I7-13700H - 32GB RAM - 1TB SSD - NVIDIA RTX 4060 8GB - W11 PRO - BLACK - TECLADO RETROILUMINADO", 2742],
+      ["GIGABYTE GAMING A16 PRO", "16\" (2560X1600) 165HZ - INTEL CORE 7 240H - 32GB RAM - 1TB SSD - NVIDIA RTX 5070 TI 12GB - W11 - BLACK STEEL - TECLADO RETROILUMINADO", 2760],
+      ["ASUS ROG STRIX", "16\" 2.5K (2560X1600) 240HZ - INTEL CORE I9-13980HX - 24GB RAM - 1TB SSD - NVIDIA RTX 4070 8GB - W11 - TECLADO RETROILUMINADO", 2772],
+      ["ASUS TUF F16 FX608JMR", "16\" (1920X1200) 165HZ IPS - INTEL CORE I7-14650HX - 32GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - JAEGAR GRAY", 2772],
+      ["MSI CYBORG 17 B2RWFKG-074US", "17.3\" FHD 144HZ - INTEL CORE 7 240H - 32GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - TRANSLUCENT BLACK", 2772],
+      ["LENOVO LOQ 15IRX10", "15.6\" FHD (1920X1080) 144HZ IPS - INTEL CORE I7-13650HX - 32GB RAM - 1TB SSD - NVIDIA RTX 5050 8GB - W11 - LUNA GREY", 2820],
+      ["HP OMEN 16-AP0053DX", "16\" FULL HD+ (1920X1200) 144HZ - AMD RYZEN 9 8940HX - 32GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - TECLADO RETROILUMINADO", 2832],
+      ["ASUS TUF A16 FA608PM-MB94", "16\" WUXGA (1920X1200) 165HZ IPS - AMD RYZEN 9 8940HX - 32GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - JAEGER GRAY - TECLADO RETROILUMINADO RGB", 2886],
+      ["LENOVO LEGION 5 15IRX10", "15.1\" 2.5K (2560X1600) OLED 165HZ - INTEL CORE I7-14700HX - 24GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - ECLIPSE BLACK - TECLADO RETROILUMINADO", 2892],
+      ["MSI VECTOR 16 HX AI A2XWHG-061", "16\" WUXGA (1920X1200) 144HZ - INTEL CORE ULTRA 7 255HX - 16GB RAM - 1TB SSD - NVIDIA RTX 5070 TI 12GB - W11 - COSMO GRAY - TECLADO RETROILUMINADO RGB", 2898],
+      ["MSI CROSSHAIR 16", "16\" (2560X1600) 240HZ - INTEL CORE I9-14900HX - 32GB RAM - 512GB SSD - NVIDIA RTX 5060 8GB - W11 - BLACK - TECLADO RETROILUMINADO", 2916],
+      ["MSI CYBORG 15", "15.6\" FHD 144HZ - INTEL CORE 7 240H - 32GB RAM - 1TB SSD - NVIDIA RTX 5070 8GB - W11 - TRANSLUCENT BLACK - TECLADO RETROILUMINADO", 2934],
+      ["ASUS ROG STRIX", "16\" 2.5K (2560X1600) 240HZ - INTEL CORE I9-13980HX - 32GB RAM - 1TB SSD - NVIDIA RTX 4070 8GB - W11 - TECLADO RETROILUMINADO", 2952],
+
+      // Página 17
+      ["LENOVO LEGION 5 15AHP10", "15.3\" WUXGA (1920X1200) 165HZ IPS - AMD RYZEN 7 260 - 32GB RAM - 512GB SSD - NVIDIA RTX 5060 8GB - W11 - ECLIPSE BLACK - TECLADO RETROILUMINADO", 2952],
+      ["LENOVO LEGION 5 15IRX10", "15.1\" 2.5K (2560X1600) OLED 165HZ - INTEL CORE I9-14900HX - 16GB RAM - 1TB SSD - NVIDIA RTX 5070 8GB - W11 - ECLIPSE BLACK - TECLADO RETROILUMINADO", 2952],
+      ["MSI CYBORG A15 AI B2HWGKG-254US", "15.6\" 144HZ - AMD RYZEN 7 260 - 32GB RAM - 1TB SSD - NVIDIA RTX 5070 8GB - W11 - BLACK", 2976],
+      ["LENOVO LEGION 5 15IRX10", "15.1\" 2.5K (2560X1600) OLED 165HZ - INTEL CORE I7-14700HX - 32GB RAM - 1TB SSD - NVIDIA RTX 5060 8GB - W11 - ECLIPSE BLACK - TECLADO RETROILUMINADO", 3072],
+      ["SAMSUNG GALAXY BOOK5 PRO 360 NP960QHA", "16\" TOUCH - INTEL CORE ULTRA 7 258V - 32GB RAM - 1TB SSD - W11 - GRAY", 3120],
+      ["LENOVO LEGION 5 15IRX10", "15.1\" 2.5K (2560X1600) OLED 165HZ - INTEL CORE I9-14900HX - 24GB RAM - 1TB SSD - NVIDIA RTX 5070 8GB - W11 - ECLIPSE BLACK - TECLADO RETROILUMINADO", 3132],
+      ["LENOVO PRO 5 16IPH11", "16\" 2.8K (2880X1800) OLED TOUCH 120HZ - INTEL CORE ULTRA 9 386H - 32GB RAM - 1TB SSD - NVIDIA RTX 5050 8GB - W11 - LUNA GRAY", 3192],
+      ["LENOVO THINKPAD P16V GEN 3", "16\" 4K (3840X2400) OLED TOUCH - INTEL CORE ULTRA 9 285H - 32GB RAM - 512GB SSD - NVIDIA RTX PRO 2000 BLACKWELL 8GB - W11 PRO - BLACK - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 3192],
+      ["MSI VECTOR 16 HX AI A2XWHG-061", "16\" WUXGA (1920X1200) 144HZ - INTEL CORE ULTRA 7 255HX - 32GB RAM - 512GB SSD - NVIDIA RTX 5070 TI 12GB - W11 - COSMO GRAY - TECLADO RETROILUMINADO RGB", 3258],
+      ["LENOVO LEGION 5 15IRX10", "15.1\" 2.5K (2560X1600) OLED 165HZ - INTEL CORE I9-14900HX - 32GB RAM - 1TB SSD - NVIDIA RTX 5070 8GB - W11 - ECLIPSE BLACK - TECLADO RETROILUMINADO", 3312],
+      ["LENOVO THINKPAD P16V GEN 3", "16\" 4K (3840X2400) OLED TOUCH - INTEL CORE ULTRA 9 285H - 32GB RAM - 1TB SSD - NVIDIA RTX PRO 2000 BLACKWELL 8GB - W11 PRO - BLACK - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 3312],
+      ["HP OMEN HYPERX 15-GA0103", "15.3\" (2560X1600) 180HZ - INTEL CORE ULTRA 9 275HX - 32GB RAM - 1TB SSD - NVIDIA RTX 5070 8GB - W11 - IRIDESCENT BLACK - TECLADO RETROILUMINADO", 3444],
+      ["DELL ALIENWARE 16 AURORA AC16250", "16\" (2560X1600) 120HZ - INTEL CORE 9 270H - 32GB RAM - 1TB SSD - NVIDIA RTX 5070 8GB - W11 - BLUE - TECLADO RETROILUMINADO", 3516],
+      ["ASUS ROG STRIX G18 G814FP-WS96", "18\" (2560X1600) 240HZ - AMD RYZEN 9 9955HX - 32GB RAM - 1TB SSD - NVIDIA RTX 5070 8GB - W11 - ECLIPSE GRAY - TECLADO RETROILUMINADO", 3582],
+      ["LENOVO LEGION 5 15IRX10", "15.1\" 2.5K (2560X1600) OLED 165HZ - INTEL CORE I9-14900HX - 64GB RAM - 1TB SSD - NVIDIA RTX 5070 8GB - W11 - ECLIPSE BLACK - TECLADO RETROILUMINADO", 3804],
+      ["LENOVO THINKPAD P16V GEN 3", "16\" 4K (3840X2400) OLED TOUCH - INTEL CORE ULTRA 9 285H - 64GB RAM - 512GB SSD - NVIDIA RTX PRO 2000 BLACKWELL 8GB - W11 PRO - BLACK - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 3804],
+
+      // Página 18
+      ["HP OMEN HYPERX 15-GA0103", "15.3\" (2560X1600) 180HZ - INTEL CORE ULTRA 9 275HX - 64GB RAM - 1TB SSD - NVIDIA RTX 5070 8GB - W11 - IRIDESCENT BLACK - TECLADO RETROILUMINADO", 3924],
+      ["LENOVO THINKPAD P16V GEN 3", "16\" 4K (3840X2400) OLED TOUCH - INTEL CORE ULTRA 9 285H - 64GB RAM - 1TB SSD - NVIDIA RTX PRO 2000 BLACKWELL 8GB - W11 PRO - BLACK - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 3924],
+      ["HP OMEN MAX 16-AK0098", "16\" 2.5K (2560X1600) 240HZ IPS - AMD RYZEN AI 9 HX 375 - 32GB RAM - 1TB SSD - NVIDIA RTX 5080 16GB - W11 - TECLADO RETROILUMINADO RGB", 4044],
+      ["HP OMEN MAX 16-AH0043", "16\" (2560X1600) OLED 240HZ - INTEL CORE ULTRA 9 275HX - 32GB RAM - 2TB SSD - NVIDIA RTX 5080 16GB - W11 - SHADOW BLACK - TECLADO RETROILUMINADO", 4176],
+      ["ACER PREDATOR HELIOS NEO 16 AI PHN16-73-95NT", "16\" OLED WQXGA (2560X1600) 240HZ - INTEL CORE ULTRA 9 275HX - 64GB RAM - 2TB SSD - NVIDIA RTX 5070 TI 12GB - W11 - TECLADO RETROILUMINADO RGB", 4416],
+      ["LENOVO THINKPAD P16 GEN 2", "16\" 4K (3840X2400) OLED TOUCH - INTEL CORE I9-13950HX - 32GB RAM - 2TB SSD - NVIDIA RTX 5000 16GB - W11 PRO - STORM GREY - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 4536],
+      ["HP OMEN MAX 16-AH0043", "16\" (2560X1600) OLED 240HZ - INTEL CORE ULTRA 9 275HX - 64GB RAM - 2TB SSD - NVIDIA RTX 5080 16GB - W11 - SHADOW BLACK - TECLADO RETROILUMINADO", 4656],
+      ["HP OMEN MAX 16-AK0098", "16\" 2.5K (2560X1600) 240HZ IPS - AMD RYZEN AI 9 HX 375 - 64GB RAM - 1TB SSD - NVIDIA RTX 5080 16GB - W11 - TECLADO RETROILUMINADO RGB", 4656],
+      ["LENOVO THINKPAD P16 GEN 2", "16\" 4K (3840X2400) OLED TOUCH - INTEL CORE I9-13950HX - 64GB RAM - 2TB SSD - NVIDIA RTX 5000 16GB - W11 PRO - STORM GREY - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 5136],
+      ["LENOVO THINKPAD P16 GEN 3", "16\" (3200X2000) TOUCH 120HZ - INTEL CORE ULTRA 9 275HX - 64GB RAM - 2TB SSD - NVIDIA RTX PRO 5000 BLACKWELL 24GB - W11 PRO - BLACK - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 6876],
+      ["LENOVO THINKPAD T16G GEN 3", "16\" (3200X2000) TANDEM OLED TOUCH 120HZ - INTEL CORE ULTRA 9 275HX - 64GB RAM - 2TB SSD - NVIDIA RTX 5090 24GB - W11 PRO - ECLIPSE BLACK - TECLADO RETROILUMINADO, LECTOR DE HUELLA", 6936]
+    ];
+
+    // Lista 2: Celulares y Smartphones (88 equipos exactos de las 5 páginas del catálogo)
+    const RAW_CELULARES = [
+      // Página 1
+      ["Apple IPHONE 15", "Capacidad 128GB - Equipo Nuevo Sellado", 936],
+      ["Apple IPHONE 16", "Capacidad 128GB - Equipo Nuevo Sellado", 1056],
+      ["Apple IPHONE 17", "Capacidad 256GB - Equipo Nuevo Sellado", 1188],
+      ["Apple IPHONE 17 \"E\"", "Capacidad 256GB - Equipo Nuevo Sellado", 1068],
+      ["Apple IPHONE 17 PRO", "Capacidad 256GB - Equipo Nuevo Sellado", 1644],
+      ["Apple IPHONE 17 PRO", "Capacidad 512GB - Equipo Nuevo Sellado", 1788],
+      ["Apple IPHONE 17 PRO", "Capacidad 1TB - Equipo Nuevo Sellado", 2100],
+      ["Apple IPHONE 17 PRO MAX", "Capacidad 256GB - Equipo Nuevo Sellado", 1632],
+      ["Apple IPHONE 17 PRO MAX", "Capacidad 512GB - Equipo Nuevo Sellado", 1908],
+      ["Apple IPHONE 17 PRO MAX", "Capacidad 1TB - Equipo Nuevo Sellado", 2100],
+      ["Apple IPHONE 17 PRO MAX", "Capacidad 2TB - Equipo Nuevo Sellado", 2820],
+      ["Apple IPHONE 18 PRO", "Capacidad 256GB - Equipo Nuevo Sellado", 1704],
+      ["Apple IPHONE 18 PRO", "Capacidad 512GB - Equipo Nuevo Sellado", 1944],
+      ["Apple IPHONE 18 PRO", "Capacidad 1TB - Equipo Nuevo Sellado", 2640],
+      ["Apple IPHONE 18 PRO MAX", "Capacidad 256GB - Equipo Nuevo Sellado", 1860],
+      ["Apple IPHONE 18 PRO MAX", "Capacidad 512GB - Equipo Nuevo Sellado", 2136],
+      ["Apple IPHONE 18 PRO MAX", "Capacidad 1TB - Equipo Nuevo Sellado", 2736],
+      ["Apple IPHONE DUO", "Capacidad 256GB - Equipo Nuevo Sellado", 3108],
+      ["Apple IPHONE DUO", "Capacidad 512GB - Equipo Nuevo Sellado", 3348],
+      ["Apple IPHONE DUO", "Capacidad 1TB - Equipo Nuevo Sellado", 3960],
+      ["Apple IPHONE DUO", "Capacidad 2TB - Equipo Nuevo Sellado", 4680],
+      ["Samsung Galaxy S25 FE", "8GB RAM / 128GB Almacenamiento - Equipo Nuevo Sellado", 816],
+      ["Samsung Galaxy S25 FE", "8GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 840],
+      ["Samsung Galaxy S25 FE", "8GB RAM / 512GB Almacenamiento - Equipo Nuevo Sellado", 1104],
+      ["Samsung Galaxy S25", "12GB RAM / 128GB Almacenamiento - Equipo Nuevo Sellado", 912],
+      ["Samsung Galaxy S25", "12GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 948],
+
+      // Página 2
+      ["Samsung Galaxy S25 ULTRA", "12GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 1152],
+      ["Samsung Galaxy S25 ULTRA", "12GB RAM / 512GB Almacenamiento - Equipo Nuevo Sellado", 1188],
+      ["Samsung Galaxy S25 ULTRA", "12GB RAM / 1TB Almacenamiento - Equipo Nuevo Sellado", 1368],
+      ["Samsung Galaxy S26", "Capacidad 256GB - Equipo Nuevo Sellado", 1020],
+      ["Samsung Galaxy S26", "Capacidad 512GB - Equipo Nuevo Sellado", 1194],
+      ["Samsung Galaxy S26 FE", "8GB RAM / 128GB Almacenamiento - Equipo Nuevo Sellado", 900],
+      ["Samsung Galaxy S26 FE", "8GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 960],
+      ["Samsung Galaxy S26 FE", "8GB RAM / 512GB Almacenamiento - Equipo Nuevo Sellado", 1188],
+      ["Samsung Galaxy S26 PLUS", "12GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 1260],
+      ["Samsung Galaxy S26 PLUS", "12GB RAM / 512GB Almacenamiento - Equipo Nuevo Sellado", 1380],
+      ["Samsung Galaxy S26 ULTRA", "12GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 1380],
+      ["Samsung Galaxy S26 ULTRA", "12GB RAM / 512GB Almacenamiento - Equipo Nuevo Sellado", 1500],
+      ["Samsung Galaxy S26 ULTRA", "16GB RAM / 1TB Almacenamiento - Equipo Nuevo Sellado", 1908],
+      ["Xiaomi Redmi A7 Pro", "4GB RAM / 128GB Almacenamiento - Equipo Nuevo Sellado", 348],
+      ["Xiaomi Redmi 15", "8GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 438],
+      ["Xiaomi Redmi 15C", "4GB RAM / 128GB Almacenamiento - Equipo Nuevo Sellado", 354],
+      ["Xiaomi Redmi Note 15 Pro 4G", "8GB RAM / 256GB Almacenamiento - Conectividad 4G - Equipo Nuevo Sellado", 540],
+      ["Xiaomi Redmi Note 15 Pro 5G", "8GB RAM / 256GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 588],
+      ["Xiaomi Redmi Note 15 Pro 5G", "8GB RAM / 512GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 618],
+      ["Xiaomi Redmi Note 15 Pro Plus 5G", "8GB RAM / 256GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 642],
+      ["Xiaomi Redmi Note 15 Pro Plus 5G", "12GB RAM / 512GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 720],
+      ["Xiaomi Redmi Note 17", "4GB RAM / 128GB Almacenamiento - Equipo Nuevo Sellado", 438],
+
+      // Página 3
+      ["Xiaomi Redmi Note 17", "8GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 492],
+      ["Xiaomi Redmi Note 17 Pro 5G", "8GB RAM / 256GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 612],
+      ["Xiaomi Redmi Note 17 Pro 5G", "8GB RAM / 512GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 684],
+      ["Xiaomi Redmi Note 17 Pro Max 5G", "8GB RAM / 256GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 702],
+      ["Xiaomi Redmi Note 17 Pro Max", "8GB RAM / 512GB Almacenamiento - Equipo Nuevo Sellado", 756],
+      ["Xiaomi POCO C95 Pro", "6GB RAM / 128GB Almacenamiento - Equipo Nuevo Sellado", 426],
+      ["Xiaomi POCO C95 Pro", "8GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 456],
+      ["Xiaomi POCO M8 Pro 5G", "12GB RAM / 512GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 618],
+      ["Xiaomi POCO X8 5G", "8GB RAM / 256GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 576],
+      ["Xiaomi POCO X8 5G", "12GB RAM / 256GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 618],
+      ["Xiaomi POCO X8 Pro 5G", "8GB RAM / 256GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 666],
+      ["Xiaomi POCO X8 Pro 5G", "8GB RAM / 512GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 720],
+      ["Xiaomi POCO X8 Pro 5G", "12GB RAM / 512GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 714],
+      ["Xiaomi POCO X8 Pro Max 5G", "12GB RAM / 256GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 810],
+      ["Xiaomi POCO X8 Pro Max 5G", "12GB RAM / 512GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 870],
+      ["Xiaomi POCO F8 Pro 5G", "12GB RAM / 256GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 792],
+      ["Xiaomi POCO F8 Ultra 5G", "16GB RAM / 512GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 1212],
+      ["Xiaomi POCO F9 Ultra", "12GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 1194],
+      ["Xiaomi Mi 15T 5G", "12GB RAM / 512GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 888],
+      ["Xiaomi Mi 15T Pro 5G Leica", "12GB RAM / 512GB Almacenamiento - Conectividad 5G - Cámara Leica - Equipo Nuevo Sellado", 1050],
+
+      // Página 4
+      ["Xiaomi Mi 17T Leica", "12GB RAM / 512GB Almacenamiento - Cámara Leica - Equipo Nuevo Sellado", 918],
+      ["Xiaomi Mi 17T Pro Leica", "12GB RAM / 512GB Almacenamiento - Cámara Leica - Equipo Nuevo Sellado", 1116],
+      ["Xiaomi Mi 17 Ultra", "16GB RAM / 512GB Almacenamiento - Equipo Nuevo Sellado", 1692],
+      ["Motorola G06", "4GB RAM / 128GB Almacenamiento - Equipo Nuevo Sellado", 348],
+      ["Motorola G06", "4GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 384],
+      ["Motorola G15", "4GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 378],
+      ["Motorola G17", "4GB RAM / 128GB Almacenamiento - Equipo Nuevo Sellado", 384],
+      ["Motorola G17 Power", "8GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 468],
+      ["Motorola G17", "4GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 402],
+      ["Motorola G56 5G", "12GB RAM / 256GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 498],
+      ["Motorola G67 5G", "4GB RAM / 256GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 498],
+      ["Motorola G86 Power 5G", "8GB RAM / 256GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 546],
+      ["Motorola Edge 60 Fusion 5G", "8GB RAM / 256GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 522],
+      ["Motorola Edge 60 Pro 5G", "12GB RAM / 512GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 756],
+      ["Motorola Edge 70", "8GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 672],
+      ["Motorola Edge 70", "12GB RAM / 512GB Almacenamiento - Equipo Nuevo Sellado", 918],
+      ["Motorola Edge 70 Fusion 5G", "8GB RAM / 256GB Almacenamiento - Conectividad 5G - Equipo Nuevo Sellado", 648],
+      ["Motorola Edge 70 Fusion", "12GB RAM / 256GB Almacenamiento - Equipo Nuevo Sellado", 696],
+      ["Motorola Edge 70 Fusion FIFA 2026", "8GB RAM / 256GB Almacenamiento - Edición Especial FIFA 2026 - Equipo Nuevo Sellado", 696],
+      ["Motorola Edge 70 Pro", "12GB RAM / 512GB Almacenamiento - Equipo Nuevo Sellado", 1176]
+    ];
+
+    // =========================================================================
+    // 2. PROCESAMIENTO Y NORMALIZACIÓN DE DATOS
+    // =========================================================================
+
+    function extractBrand(modelName) {
+      const upper = modelName.toUpperCase().trim();
+      const knownBrands = [
+        "DELL", "LENOVO", "HP", "ASUS", "ACER", "MSI", "GIGABYTE",
+        "SAMSUNG", "MICROSOFT", "APPLE", "XIAOMI", "MOTOROLA"
+      ];
+      for (const b of knownBrands) {
+        if (upper.startsWith(b)) {
+          return b.charAt(0) + b.slice(1).toLowerCase();
+        }
+      }
+      const firstWord = modelName.split(" ")[0];
+      return firstWord.charAt(0).toUpperCase() + firstWord.slice(1).toLowerCase();
+    }
+
+    function extractBadges(desc, category) {
+      const badges = [];
+      const upper = desc.toUpperCase();
+
+      // RAM
+      const ramMatch = upper.match(/\b(\d+\s*GB)\s*RAM\b/);
+      if (ramMatch) {
+        badges.push({ label: ramMatch[1].replace(/\s+/g, '') + ' RAM', color: 'blue' });
+      }
+
+      // Almacenamiento (SSD o Capacidad)
+      const ssdMatch = upper.match(/\b(\d+\s*(?:GB|TB))\s*(?:SSD|ALMACENAMIENTO)\b/);
+      const capMatch = upper.match(/CAPACIDAD\s*(\d+\s*(?:GB|TB))\b/);
+      if (ssdMatch) {
+        badges.push({ label: ssdMatch[1].replace(/\s+/g, '') + (category === 'notebooks' ? ' SSD' : ''), color: 'indigo' });
+      } else if (capMatch) {
+        badges.push({ label: capMatch[1].replace(/\s+/g, ''), color: 'indigo' });
+      }
+
+      // GPU dedicada en notebooks
+      const gpuMatch = upper.match(/NVIDIA\s+(RTX\s+[A-Z0-9\s]+?\d+GB|QUADRO\s+[A-Z0-9\s]+?\d+GB)/);
+      if (gpuMatch) {
+        badges.push({ label: gpuMatch[1].trim(), color: 'purple' });
+      }
+
+      // Conectividad 5G en celulares
+      if (category === 'celulares' && upper.includes('5G')) {
+        badges.push({ label: '5G', color: 'cyan' });
+      }
+
+      // Estado / Condición
+      if (upper.includes('RENEWED')) {
+        badges.push({ label: 'RENEWED', color: 'amber' });
+      } else if (upper.includes('OUTLET')) {
+        badges.push({ label: 'OUTLET', color: 'orange' });
+      } else if (upper.includes('NUEVO SELLADO')) {
+        badges.push({ label: 'Nuevo Sellado', color: 'emerald' });
+      }
+
+      return badges;
+    }
+
+    const CATALOG = {
+      notebooks: RAW_NOTEBOOKS.map((item, idx) => ({
+        id: `nb-${idx + 1}`,
+        category: 'notebooks',
+        brand: extractBrand(item[0]),
+        model: item[0],
+        description: item[1],
+        price: item[2],
+        badges: extractBadges(item[1], 'notebooks')
+      })),
+      celulares: RAW_CELULARES.map((item, idx) => ({
+        id: `cel-${idx + 1}`,
+        category: 'celulares',
+        brand: extractBrand(item[0]),
+        model: item[0],
+        description: item[1],
+        price: item[2],
+        badges: extractBadges(item[1], 'celulares')
+      }))
+    };
+
+    // =========================================================================
+    // 3. ESTADO DE LA APLICACIÓN
+    // =========================================================================
+    let state = {
+      activeTab: 'notebooks',
+      search: '',
+      brand: 'ALL',
+      minPrice: '',
+      maxPrice: '',
+      sort: 'price-asc',
+      page: 1,
+      pageSize: 50,
+      quote: [] // [{ id, model, description, price, qty, category }]
+    };
+
+    // =========================================================================
+    // 4. UTILIDADES DE FORMATO Y UI
+    // =========================================================================
+    function formatUSD(amount) {
+      return 'U$' + Number(amount).toLocaleString('en-US');
+    }
+
+    function getBadgeClasses(color) {
+      const map = {
+        blue: 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800',
+        indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/60 dark:text-indigo-300 dark:border-indigo-800',
+        purple: 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800',
+        cyan: 'bg-cyan-50 text-cyan-700 border-cyan-200 dark:bg-cyan-950/60 dark:text-cyan-300 dark:border-cyan-800',
+        amber: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
+        orange: 'bg-orange-50 text-orange-800 border-orange-200 dark:bg-orange-950/60 dark:text-orange-300 dark:border-orange-800',
+        emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+      };
+      return map[color] || map.blue;
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'success'
+        ? 'bg-slate-900 dark:bg-emerald-600 text-white'
+        : 'bg-rose-600 text-white';
+
+      toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-semibold animate-fade-in ${bg}`;
+      toast.innerHTML = `
+        <i data-lucide="${type === 'success' ? 'check-circle-2' : 'alert-circle'}" class="w-4 h-4 shrink-0"></i>
+        <span>${message}</span>
+      `;
+      container.appendChild(toast);
+      lucide.createIcons({ root: toast });
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 2600);
+    }
+
+    // Copiar texto compatible con iFrames (execCommand fallback)
+    function copyTextToClipboard(text, successMsg) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (err) {
+        showToast('No se pudo copiar al portapapeles', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 5. RENDERIZADO DE CONTROLES Y LISTADOS
+    // =========================================================================
+    function populateBrandFilter() {
+      const items = CATALOG[state.activeTab];
+      const brands = [...new Set(items.map(i => i.brand))].sort();
+      const select = document.getElementById('brand-select');
+      select.innerHTML = `<option value="ALL">Todas las marcas (${brands.length})</option>`;
+      brands.forEach(brand => {
+        const count = items.filter(i => i.brand === brand).length;
+        const opt = document.createElement('option');
+        opt.value = brand;
+        opt.textContent = `${brand} (${count})`;
+        select.appendChild(opt);
+      });
+      select.value = state.brand;
+    }
+
+    function renderQuickFilters() {
+      const container = document.getElementById('quick-filters');
+      const chips = state.activeTab === 'notebooks'
+        ? [
+            { label: '16GB RAM', query: '16GB RAM' },
+            { label: '32GB RAM', query: '32GB RAM' },
+            { label: 'NVIDIA RTX', query: 'RTX' },
+            { label: 'Pantalla OLED', query: 'OLED' },
+            { label: 'Touch', query: 'TOUCH' },
+            { label: 'ThinkPad', query: 'THINKPAD' },
+            { label: 'Renewed', query: 'RENEWED' }
+          ]
+        : [
+            { label: 'iPhone 17 / 18', query: 'IPHONE' },
+            { label: 'Galaxy S25 / S26', query: 'GALAXY S2' },
+            { label: 'Ultra / Pro Max', query: 'ULTRA' },
+            { label: '512GB / 1TB', query: '512GB' },
+            { label: '5G', query: '5G' },
+            { label: 'POCO / Redmi', query: 'XIAOMI' },
+            { label: 'Motorola Edge', query: 'EDGE' }
+          ];
+
+      container.innerHTML = `<span class="text-xs font-semibold text-slate-400 mr-1">Búsqueda rápida:</span>` +
+        chips.map(c => {
+          const isActive = state.search.toUpperCase() === c.query.toUpperCase();
+          return `
+            <button type="button" onclick="applyQuickSearch('${c.query}')"
+              class="px-2.5 py-1 rounded-lg text-xs font-medium border transition ${
+                isActive
+                  ? 'bg-emerald-600 text-white border-emerald-600'
+                  : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-500'
+              }">
+              ${c.label}
+            </button>
+          `;
+        }).join('');
+    }
+
+    function applyQuickSearch(query) {
+      const input = document.getElementById('search-input');
+      if (state.search.toUpperCase() === query.toUpperCase()) {
+        state.search = '';
+        input.value = '';
+      } else {
+        state.search = query;
+        input.value = query;
+      }
+      document.getElementById('clear-search-btn').classList.toggle('hidden', !state.search);
+      state.page = 1;
+      renderQuickFilters();
+      renderCatalog();
+    }
+
+    function getFilteredItems() {
+      const items = CATALOG[state.activeTab];
+      const searchTerms = state.search.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      const minP = state.minPrice !== '' ? Number(state.minPrice) : null;
+      const maxP = state.maxPrice !== '' ? Number(state.maxPrice) : null;
+
+      let filtered = items.filter(item => {
+        if (state.brand !== 'ALL' && item.brand !== state.brand) return false;
+        if (minP !== null && !isNaN(minP) && item.price < minP) return false;
+        if (maxP !== null && !isNaN(maxP) && item.price > maxP) return false;
+
+        if (searchTerms.length > 0) {
+          const haystack = `${item.brand} ${item.model} ${item.description}`.toLowerCase();
+          return searchTerms.every(term => haystack.includes(term));
         }
         return true;
       });
 
-      filtrados.sort((a, b) => {
-        if (orden === 'asc') return a.precio - b.precio;
-        if (orden === 'desc') return b.precio - a.precio;
-        return a.modelo.localeCompare(b.modelo);
+      // Ordenamiento
+      filtered.sort((a, b) => {
+        switch (state.sort) {
+          case 'price-asc': return a.price - b.price;
+          case 'price-desc': return b.price - a.price;
+          case 'name-asc': return a.model.localeCompare(b.model);
+          case 'name-desc': return b.model.localeCompare(a.model);
+          default: return 0;
+        }
       });
 
-      elContador.textContent = `${filtrados.length} de ${productos.length} modelos`;
+      return filtered;
+    }
 
-      if (filtrados.length === 0) {
-        elTabla.innerHTML = '<tr><td colspan="3" class="empty">No se encontraron productos con esos filtros.</td></tr>';
+    function renderCatalog() {
+      const filtered = getFilteredItems();
+      const totalItems = filtered.length;
+      document.getElementById('filtered-count').textContent = totalItems;
+
+      const emptyState = document.getElementById('empty-state');
+      const tableBody = document.getElementById('table-body');
+      const mobileCards = document.getElementById('mobile-cards');
+      const paginationBar = document.getElementById('pagination-bar');
+
+      if (totalItems === 0) {
+        emptyState.classList.remove('hidden');
+        tableBody.innerHTML = '';
+        mobileCards.innerHTML = '';
+        paginationBar.classList.add('hidden');
         return;
       }
 
-      elTabla.innerHTML = filtrados.map(p => `
-        <tr>
-          <td class="modelo">${p.modelo}</td>
-          <td class="desc">${p.descripcion}</td>
-          <td class="precio">${p.precio_str}</td>
-        </tr>
-      `).join('');
+      emptyState.classList.add('hidden');
+      paginationBar.classList.remove('hidden');
+
+      const totalPages = Math.max(1, Math.ceil(totalItems / state.pageSize));
+      if (state.page > totalPages) state.page = totalPages;
+
+      const startIdx = (state.page - 1) * state.pageSize;
+      const pageItems = filtered.slice(startIdx, startIdx + state.pageSize);
+
+      // Render Tabla Desktop
+      tableBody.innerHTML = pageItems.map(item => {
+        const inQuote = state.quote.find(q => q.id === item.id);
+        const badgesHtml = item.badges.map(b =>
+          `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getBadgeClasses(b.color)}">${b.label}</span>`
+        ).join('');
+
+        return `
+          <tr class="hover:bg-slate-50/90 dark:hover:bg-slate-800/40 transition-colors group">
+            <td class="py-4 px-5 align-top">
+              <span class="inline-block text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-0.5">
+                ${item.brand}
+              </span>
+              <div class="font-bold text-slate-900 dark:text-white leading-snug">
+                ${item.model}
+              </div>
+            </td>
+            <td class="py-4 px-5 align-top">
+              <p class="text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
+                ${item.description}
+              </p>
+              ${badgesHtml ? `<div class="flex flex-wrap gap-1.5 mt-2">${badgesHtml}</div>` : ''}
+            </td>
+            <td class="py-4 px-5 align-top text-right whitespace-nowrap">
+              <span class="inline-block text-base sm:text-lg font-extrabold text-slate-900 dark:text-emerald-400">
+                ${formatUSD(item.price)}
+              </span>
+              <span class="block text-[10px] text-slate-400 font-medium">Final USD</span>
+            </td>
+            <td class="py-4 px-5 align-top text-center whitespace-nowrap">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" onclick="addToQuote('${item.id}')" title="Agregar al presupuesto"
+                  class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                    inQuote
+                      ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
+                      : 'bg-slate-900 dark:bg-emerald-600 text-white hover:bg-slate-700 dark:hover:bg-emerald-500'
+                  }">
+                  <i data-lucide="${inQuote ? 'check' : 'plus'}" class="w-3.5 h-3.5"></i>
+                  <span>${inQuote ? `En lista (${inQuote.qty})` : 'Sumar'}</span>
+                </button>
+                <button type="button" onclick="copySingleItem('${item.id}')" title="Copiar ficha del equipo"
+                  class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Render Tarjetas Móvil
+      mobileCards.innerHTML = pageItems.map(item => {
+        const inQuote = state.quote.find(q => q.id === item.id);
+        const badgesHtml = item.badges.map(b =>
+          `<span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold border ${getBadgeClasses(b.color)}">${b.label}</span>`
+        ).join('');
+
+        return `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">${item.brand}</span>
+                <h3 class="font-bold text-sm text-slate-900 dark:text-white leading-snug">${item.model}</h3>
+              </div>
+              <div class="text-right shrink-0">
+                <span class="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">${formatUSD(item.price)}</span>
+                <span class="block text-[10px] text-slate-400">Final USD</span>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              ${item.description}
+            </p>
+
+            ${badgesHtml ? `<div class="flex flex-wrap gap-1.5">${badgesHtml}</div>` : ''}
+
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end gap-2">
+              <button type="button" onclick="copySingleItem('${item.id}')"
+                class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold text-slate-600 dark:text-slate-300">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Copiar</span>
+              </button>
+              <button type="button" onclick="addToQuote('${item.id}')"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold transition ${
+                  inQuote
+                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-300'
+                    : 'bg-slate-900 dark:bg-emerald-600 text-white'
+                }">
+                <i data-lucide="${inQuote ? 'check' : 'plus'}" class="w-3.5 h-3.5"></i>
+                <span>${inQuote ? `Agregado (${inQuote.qty})` : 'Agregar a presupuesto'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderPagination(totalPages);
+      lucide.createIcons();
     }
 
-    [elBuscar, elMarca, elPrecioMax, elOrden].forEach(el => {
-      el.addEventListener('input', render);
-      el.addEventListener('change', render);
-    });
+    function renderPagination(totalPages) {
+      document.getElementById('current-page-label').textContent = state.page;
+      document.getElementById('total-pages-label').textContent = totalPages;
 
-    document.getElementById('limpiar').addEventListener('click', () => {
-      elBuscar.value = '';
-      elMarca.value = '';
-      elPrecioMax.value = '';
-      elOrden.value = 'asc';
-      render();
-    });
+      const container = document.getElementById('pagination-buttons');
+      if (totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+      }
 
-    render();
+      let html = `
+        <button onclick="goToPage(${state.page - 1})" ${state.page === 1 ? 'disabled' : ''}
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Anterior
+        </button>
+      `;
+
+      const pages = [];
+      for (let p = 1; p <= totalPages; p++) {
+        if (p === 1 || p === totalPages || Math.abs(p - state.page) <= 1) {
+          pages.push(p);
+        } else if (pages[pages.length - 1] !== '...') {
+          pages.push('...');
+        }
+      }
+
+      pages.forEach(p => {
+        if (p === '...') {
+          html += `<span class="px-2 text-xs text-slate-400">...</span>`;
+        } else {
+          const active = p === state.page;
+          html += `
+            <button onclick="goToPage(${p})"
+              class="w-8 h-8 rounded-lg text-xs font-bold transition ${
+                active
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+              }">
+              ${p}
+            </button>
+          `;
+        }
+      });
+
+      html += `
+        <button onclick="goToPage(${state.page + 1})" ${state.page === totalPages ? 'disabled' : ''}
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Siguiente
+        </button>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function goToPage(page) {
+      state.page = page;
+      renderCatalog();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 6. NAVEGACIÓN POR PESTAÑAS Y FILTROS
+    // =========================================================================
+    function switchTab(tab) {
+      if (state.activeTab === tab) return;
+      state.activeTab = tab;
+      state.brand = 'ALL';
+      state.search = '';
+      state.minPrice = '';
+      state.maxPrice = '';
+      state.page = 1;
+
+      document.getElementById('search-input').value = '';
+      document.getElementById('min-price').value = '';
+      document.getElementById('max-price').value = '';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+
+      // Actualizar estilos de pestañas
+      const tabNb = document.getElementById('tab-notebooks');
+      const tabCel = document.getElementById('tab-celulares');
+
+      const activeClasses = ['border-emerald-600', 'text-emerald-600', 'dark:text-emerald-400', 'dark:border-emerald-400', 'font-bold'];
+      const inactiveClasses = ['border-transparent', 'text-slate-500', 'hover:text-slate-800', 'dark:text-slate-400', 'dark:hover:text-slate-200', 'font-semibold'];
+
+      if (tab === 'notebooks') {
+        tabNb.classList.add(...activeClasses);
+        tabNb.classList.remove(...inactiveClasses);
+        tabCel.classList.remove(...activeClasses);
+        tabCel.classList.add(...inactiveClasses);
+
+        document.getElementById('banner-title').textContent = 'Notebooks — Stock Actualizado (Garantía 6 meses)';
+        document.getElementById('banner-subtitle').innerHTML = 'Fecha de actualización: <span class="font-semibold text-white">03/12/2026</span> • Precios finales expresados en Dólares Estadounidenses (USD).';
+        document.getElementById('banner-total-label').textContent = `${CATALOG.notebooks.length} modelos disponibles`;
+      } else {
+        tabCel.classList.add(...activeClasses);
+        tabCel.classList.remove(...inactiveClasses);
+        tabNb.classList.remove(...activeClasses);
+        tabNb.classList.add(...inactiveClasses);
+
+        document.getElementById('banner-title').textContent = 'Celulares y Smartphones — Equipos Nuevos en Caja Sellada';
+        document.getElementById('banner-subtitle').innerHTML = 'Fecha de actualización: <span class="font-semibold text-white">02/12/2026</span> • Garantía escrita • Precios en Dólares (USD).';
+        document.getElementById('banner-total-label').textContent = `${CATALOG.celulares.length} equipos disponibles`;
+      }
+
+      populateBrandFilter();
+      renderQuickFilters();
+      renderCatalog();
+    }
+
+    function resetFilters() {
+      state.search = '';
+      state.brand = 'ALL';
+      state.minPrice = '';
+      state.maxPrice = '';
+      state.sort = 'price-asc';
+      state.page = 1;
+
+      document.getElementById('search-input').value = '';
+      document.getElementById('brand-select').value = 'ALL';
+      document.getElementById('min-price').value = '';
+      document.getElementById('max-price').value = '';
+      document.getElementById('sort-select').value = 'price-asc';
+      document.getElementById('clear-search-btn').classList.add('hidden');
+
+      renderQuickFilters();
+      renderCatalog();
+    }
+
+    // =========================================================================
+    // 7. PRESUPUESTO RÁPIDO Y COPIADO DE COTIZACIONES
+    // =========================================================================
+    function findItemById(id) {
+      return CATALOG.notebooks.find(i => i.id === id) || CATALOG.celulares.find(i => i.id === id);
+    }
+
+    function copySingleItem(id) {
+      const item = findItemById(id);
+      if (!item) return;
+      const text = `*T-Rex Computación*\n• *${item.model}*\n  ${item.description}\n  *Precio Final: ${formatUSD(item.price)}*`;
+      copyTextToClipboard(text, `Cotización copiada: ${item.model}`);
+    }
+
+    function addToQuote(id) {
+      const item = findItemById(id);
+      if (!item) return;
+      const existing = state.quote.find(q => q.id === id);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.quote.push({ ...item, qty: 1 });
+      }
+      updateQuoteUI();
+      renderCatalog();
+      showToast(`Agregado: ${item.model}`);
+    }
+
+    function updateQuoteQty(id, delta) {
+      const idx = state.quote.findIndex(q => q.id === id);
+      if (idx === -1) return;
+      state.quote[idx].qty += delta;
+      if (state.quote[idx].qty <= 0) {
+        state.quote.splice(idx, 1);
+      }
+      updateQuoteUI();
+      renderCatalog();
+    }
+
+    function updateQuoteUI() {
+      const totalQty = state.quote.reduce((acc, item) => acc + item.qty, 0);
+      const totalUSD = state.quote.reduce((acc, item) => acc + (item.price * item.qty), 0);
+
+      document.getElementById('quote-badge').textContent = totalQty;
+      document.getElementById('quote-total-usd').textContent = formatUSD(totalUSD);
+
+      const listEl = document.getElementById('quote-items-list');
+      if (state.quote.length === 0) {
+        listEl.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 text-slate-400">
+            <i data-lucide="shopping-bag" class="w-12 h-12 mb-3 opacity-40"></i>
+            <p class="text-sm font-semibold text-slate-600 dark:text-slate-300">Tu presupuesto está vacío</p>
+            <p class="text-xs mt-1 max-w-xs">Haz clic en "Sumar" en cualquier notebook o celular del catálogo para calcular el total en USD.</p>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = state.quote.map(item => `
+          <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="text-[10px] font-bold uppercase text-emerald-600 dark:text-emerald-400">
+                  ${item.category === 'notebooks' ? 'Notebook' : 'Celular'} • ${item.brand}
+                </span>
+                <h4 class="text-xs font-bold text-slate-900 dark:text-white">${item.model}</h4>
+              </div>
+              <span class="text-sm font-extrabold text-slate-900 dark:text-emerald-400 whitespace-nowrap">
+                ${formatUSD(item.price * item.qty)}
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2">${item.description}</p>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-slate-400">Unitario: ${formatUSD(item.price)}</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="updateQuoteQty('${item.id}', -1)" class="w-6 h-6 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 flex items-center justify-center text-xs font-bold hover:bg-slate-100">-</button>
+                <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
+                <button onclick="updateQuoteQty('${item.id}', 1)" class="w-6 h-6 rounded-md bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 flex items-center justify-center text-xs font-bold hover:bg-slate-100">+</button>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+      lucide.createIcons({ root: listEl });
+    }
+
+    function toggleQuoteDrawer(open) {
+      const backdrop = document.getElementById('quote-drawer-backdrop');
+      const drawer = document.getElementById('quote-drawer');
+      if (open) {
+        backdrop.classList.remove('hidden');
+        requestAnimationFrame(() => drawer.classList.remove('translate-x-full'));
+      } else {
+        drawer.classList.add('translate-x-full');
+        setTimeout(() => backdrop.classList.add('hidden'), 280);
+      }
+    }
+
+    // =========================================================================
+    // 8. INICIALIZACIÓN Y EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Contadores de pestañas
+      document.getElementById('count-tab-notebooks').textContent = CATALOG.notebooks.length;
+      document.getElementById('count-tab-celulares').textContent = CATALOG.celulares.length;
+      document.getElementById('banner-total-label').textContent = `${CATALOG.notebooks.length} modelos disponibles`;
+
+      // Tema oscuro automático según preferencia del sistema
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.classList.add('dark');
+      }
+
+      document.getElementById('theme-toggle').addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+
+      // Eventos de filtros
+      const searchInput = document.getElementById('search-input');
+      const clearSearchBtn = document.getElementById('clear-search-btn');
+
+      searchInput.addEventListener('input', (e) => {
+        state.search = e.target.value;
+        state.page = 1;
+        clearSearchBtn.classList.toggle('hidden', !state.search);
+        renderQuickFilters();
+        renderCatalog();
+      });
+
+      clearSearchBtn.addEventListener('click', () => {
+        state.search = '';
+        searchInput.value = '';
+        state.page = 1;
+        clearSearchBtn.classList.add('hidden');
+        renderQuickFilters();
+        renderCatalog();
+      });
+
+      document.getElementById('brand-select').addEventListener('change', (e) => {
+        state.brand = e.target.value;
+        state.page = 1;
+        renderCatalog();
+      });
+
+      document.getElementById('min-price').addEventListener('input', (e) => {
+        state.minPrice = e.target.value;
+        state.page = 1;
+        renderCatalog();
+      });
+
+      document.getElementById('max-price').addEventListener('input', (e) => {
+        state.maxPrice = e.target.value;
+        state.page = 1;
+        renderCatalog();
+      });
+
+      document.getElementById('sort-select').addEventListener('change', (e) => {
+        state.sort = e.target.value;
+        state.page = 1;
+        renderCatalog();
+      });
+
+      document.getElementById('page-size-select').addEventListener('change', (e) => {
+        state.pageSize = Number(e.target.value);
+        state.page = 1;
+        renderCatalog();
+      });
+
+      document.getElementById('reset-filters-btn').addEventListener('click', resetFilters);
+
+      // Eventos del Drawer de Presupuesto
+      document.getElementById('open-quote-btn').addEventListener('click', () => toggleQuoteDrawer(true));
+      document.getElementById('close-quote-btn').addEventListener('click', () => toggleQuoteDrawer(false));
+      document.getElementById('quote-drawer-backdrop').addEventListener('click', () => toggleQuoteDrawer(false));
+
+      document.getElementById('clear-quote-btn').addEventListener('click', () => {
+        state.quote = [];
+        updateQuoteUI();
+        renderCatalog();
+        showToast('Presupuesto vaciado');
+      });
+
+      document.getElementById('copy-quote-btn').addEventListener('click', () => {
+        if (state.quote.length === 0) {
+          showToast('Agrega al menos un equipo para copiar', 'error');
+          return;
+        }
+        const totalUSD = state.quote.reduce((acc, item) => acc + (item.price * item.qty), 0);
+        const lines = state.quote.map(item =>
+          `• ${item.qty}x *${item.model}* (${formatUSD(item.price)} c/u) = *${formatUSD(item.price * item.qty)}*\n  _${item.description}_`
+        );
+        const summary = `*PRESUPUESTO — T-REX COMPUTACIÓN*\n\n${lines.join('\n\n')}\n\n*TOTAL ESTIMADO: ${formatUSD(totalUSD)}*\n_Precios expresados en USD._`;
+        copyTextToClipboard(summary, '¡Presupuesto completo copiado al portapapeles!');
+      });
+
+      // Inicializar vistas
+      populateBrandFilter();
+      renderQuickFilters();
+      updateQuoteUI();
+      renderCatalog();
+    });
   </script>
 </body>
 </html>
